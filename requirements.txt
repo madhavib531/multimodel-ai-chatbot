@@ -1,0 +1,7 @@
+openai
+google-genai
+cohere
+python-dotenv
+pandas
+matplotlib
+psutil

@@ -1,0 +1,25 @@
+
+CUSTOMER SUPPORT KNOWLEDGE BASE
+
+1. Order Tracking
+Customers can track their orders using the order ID
+in the application's My Orders section.
+
+2. Delayed Delivery
+If an order is delayed beyond its expected delivery date,
+customers should check the tracking status first.
+If there are no updates, they should contact customer support.
+
+3. Order Cancellation
+Customers can request cancellation through the application
+before the order is shipped. Cancellation after shipment
+may require contacting customer support.
+
+4. Refund Policy
+Refund eligibility depends on the order status and the
+applicable refund policy. Customers should contact support
+for confirmation.
+
+5. Missing Order ID
+If a customer does not know their order ID, they can find it
+in the order history section of the application.

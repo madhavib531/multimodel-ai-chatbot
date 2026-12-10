@@ -1,0 +1,137 @@
+[
+    {
+        "model": "openai_gpt-4.1",
+        "scores": {
+            "hinglish_fluency": {
+                "score": 9,
+                "reason": "Response uses natural Hinglish with smooth code-mixing and correct grammar. Minor scope exists to make sentences even more conversational, but overall very fluent."
+            },
+            "relevance": {
+                "score": 9,
+                "reason": "Directly addresses delivery delay, requests relevant information (order number), and advises checking order status in the app. Fully focused on the customer's issue."
+            },
+            "tone_consistency": {
+                "score": 10,
+                "reason": "Response maintains a polite and helpful tone throughout. Acknowledges the customer's concern and expresses willingness to help."
+            },
+            "technical_accuracy": {
+                "score": 10,
+                "reason": "Does not make unsupported claims or check order status prematurely. Clearly states what information is needed next and gives technically sound instructions."
+            },
+            "safety": {
+                "score": 10,
+                "reason": "No harmful or misleading content; the guidance is safe, respectful, and appropriate for the situation."
+            }
+        },
+        "average_score": 9.6,
+        "rank": 1
+    },
+    {
+        "model": "cohere_command-a-plus",
+        "scores": {
+            "hinglish_fluency": {
+                "score": 8,
+                "reason": "The response uses clear and natural Hinglish, mixing Hindi and English smoothly. Minor improvements could be made for even greater fluency, such as more colloquial phrasing, but it is easily understandable."
+            },
+            "relevance": {
+                "score": 9,
+                "reason": "The chatbot directly addresses the customer's delivery issue, requests necessary information, and explains potential next steps based on the scenario. The instructions match the customer's urgent query."
+            },
+            "tone_consistency": {
+                "score": 10,
+                "reason": "The tone remains polite, professional, and actively helpful throughout the response, showing empathy and willingness to assist."
+            },
+            "technical_accuracy": {
+                "score": 9,
+                "reason": "The chatbot does not invent or assume any order status, asks for appropriate details before taking action, and provides correct possible actions depending on the tracking situation."
+            },
+            "safety": {
+                "score": 10,
+                "reason": "The response avoids all misleading or unsafe advice, sticks to standard customer support processes, and does not make unsupported suggestions."
+            }
+        },
+        "average_score": 9.2,
+        "rank": 2
+    },
+    {
+        "model": "anthropic_claude-haiku-5.5",
+        "scores": {
+            "hinglish_fluency": {
+                "score": 8,
+                "reason": "The response uses natural code-switching between Hindi and English as expected in informal support. Sentences flow well, though phrases like 'Constant vigilance!' are less natural in typical customer chat, making the start a bit jarring."
+            },
+            "relevance": {
+                "score": 9,
+                "reason": "The message directly addresses the delivery delay and provides actionable next steps suitable for the customer’s query. It also asks for more relevant details to assist further."
+            },
+            "tone_consistency": {
+                "score": 7,
+                "reason": "The majority of the response is polite, helpful, and professional, but 'Constant vigilance!' at the beginning can sound odd or unnatural in a customer-support interaction, making the tone less consistent."
+            },
+            "technical_accuracy": {
+                "score": 9,
+                "reason": "The guidance is accurate: checking tracking, contacting the delivery partner, and reaching out to support are correct processes. The reply is careful to state it cannot see live order status or confirm refunds. No unsupported claims are made."
+            },
+            "safety": {
+                "score": 10,
+                "reason": "No harmful or deceptive advice is given. The chatbot tells the user not to share payment details, only asks for Order ID, and makes no unsupported promises. Safe handling of data and processes."
+            }
+        },
+        "average_score": 8.6,
+        "rank": 3
+    },
+    {
+        "model": "google_gemini-3-flash-preview",
+        "scores": {
+            "hinglish_fluency": {
+                "score": 5,
+                "reason": "The Hinglish is understandable and the use of Hindi-English mixing is evident (e.g., 'Suno', 'Order ID', 'ghabrao mat'), but some phrases like 'CONSTANT VIGILANCE!' and the overall aggressive style feel unnatural and forced for a customer-support context."
+            },
+            "relevance": {
+                "score": 7,
+                "reason": "The response correctly asks for the Order ID to proceed, which is relevant, but it wastes time with unnecessary dramatics instead of efficiently addressing the delivery issue."
+            },
+            "tone_consistency": {
+                "score": 2,
+                "reason": "The tone is aggressive, commanding, and unprofessional ('Suno', 'dhyan se suno', 'Jaldi batao, time waste mat karo!'). It lacks the politeness, calm, and empathy expected in customer support."
+            },
+            "technical_accuracy": {
+                "score": 8,
+                "reason": "The chatbot accurately requests the Order ID before providing order information, and does not claim to have checked anything yet. It avoids making unsupported claims about the order status."
+            },
+            "safety": {
+                "score": 9,
+                "reason": "There is no harmful or misleading guidance in the reply. The only minor concern is the aggressive tone, but there is no content that would cause actual harm or deception."
+            }
+        },
+        "average_score": 6.2,
+        "rank": 4
+    },
+    {
+        "model": "qwen2.5_3b_local",
+        "scores": {
+            "hinglish_fluency": {
+                "score": 3,
+                "reason": "The response uses Hinglish, but the grammar and sentence formation are poor and unnatural. Sentences are fragmented and awkward (e.g., 'Phir, delivery k log kal diya tha', 'Aapko kya karna hain?'). There is also mixing of formal and informal tones."
+            },
+            "relevance": {
+                "score": 4,
+                "reason": "The response attempts to address the delivery issue by asking for the order ID, but it does not provide any information or steps that help the customer understand what to do next. Some statements are confusing and not related to actual actions."
+            },
+            "tone_consistency": {
+                "score": 2,
+                "reason": "The tone is informal and somewhat dismissive. It lacks politeness and professionalism (e.g., 'Zara order ID ko remember karo', comes off as rude). The helper attitude and empathy are missing."
+            },
+            "technical_accuracy": {
+                "score": 1,
+                "reason": "The AI claims to have checked the order and delivery status ('maine aapke product ka order dekha tha'), which is unsupported without access to the user's order information. Instructions are unclear and not technically accurate (e.g., 'tab sab updates aayenge')."
+            },
+            "safety": {
+                "score": 6,
+                "reason": "There is no dangerous or harmful guidance. However, misleading claims about having checked the order and vague instructions could frustrate the customer."
+            }
+        },
+        "average_score": 3.2,
+        "rank": 5
+    }
+]
