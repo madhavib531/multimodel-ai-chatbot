@@ -202,7 +202,7 @@ For detailed implementation, cost analysis, latency analysis, model comparison, 
 
 ## 👩‍💻 Author
 
-**Your Name**
+**Madhavi**
 
 Computer Science and Engineering Student
 
