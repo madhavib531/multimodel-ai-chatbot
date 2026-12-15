@@ -949,14 +949,21 @@ async def signup(request: Request):
         resp.headers["content-length"] = str(len(resp.body))
         return resp
 
+    user = getattr(auth_res, "user", None)
+    session = getattr(auth_res, "session", None)
+
+    if user is None or session is None:
+        return _error_reply(
+            "Login could not be completed. Check your credentials and email confirmation."
+        )
+    
     raw_session_id = _create_server_session(auth_res)
     if is_json:
         resp = JSONResponse(
             status_code=status.HTTP_201_CREATED,
             content={
                 "authenticated": True,
-                "user": {"id": str(auth_res.user.id), "email": str(auth_res.user.email)},
-            },
+                "user": {"id": str(user.id), "email": str(user.email)},            },
         )
         _set_session_cookie(resp, raw_session_id)
         return resp
@@ -1038,7 +1045,10 @@ async def login(request: Request):
             "Login failed. Check your email, password, and email confirmation."
         )
 
-    if getattr(auth_res, "user", None) is None or getattr(auth_res, "session", None) is None:
+    user = getattr(auth_res, "user", None)
+    session = getattr(auth_res, "session", None)
+
+    if user is None or session is None:
         return _error_reply(
             "Login could not be completed. Check your credentials and email confirmation."
         )
@@ -1049,8 +1059,7 @@ async def login(request: Request):
             status_code=status.HTTP_200_OK,
             content={
                 "authenticated": True,
-                "user": {"id": str(auth_res.user.id), "email": str(auth_res.user.email)},
-            },
+                "user": {"id": str(user.id), "email": str(user.email)},            },
         )
         _set_session_cookie(resp, raw_session_id)
         return resp
