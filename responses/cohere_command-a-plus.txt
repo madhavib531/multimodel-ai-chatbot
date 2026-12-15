@@ -1,8 +1,0 @@
-Ji, main aapki madad karne ke liye tayaar hoon. Lekin order ki exact details ke bina main status check nahi kar sakta.
-
-Kya aap mujhe:
-- Order ID (ya reference number)
-- Product ka naam
-- Order date
-
-de sakte hain? Iske baad main app mein tracking info check kar sakta hoon aur aapko next steps bata sakta hoon. Agar tracking show kar rahi hai par delivery nahi hui, to hum customer support se contact kar ke update request kar sakte hain.

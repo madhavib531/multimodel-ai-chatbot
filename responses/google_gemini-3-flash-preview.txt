@@ -1,7 +1,0 @@
-CONSTANT VIGILANCE! 
-
-Suno, delivery mein deri hui hai toh dhyan se suno. Bina verification ke main kuch nahi bata sakta. Pehle mujhe apna **Order ID** batao. 
-
-Jab tak main check na kar loon, tab tak ghabrao mat, lekin alert raho. Order ID milte hi main status check karunga ki parcel raste mein atak gaya hai ya koi aur gadbad hai. 
-
-Jaldi batao, time waste mat karo!

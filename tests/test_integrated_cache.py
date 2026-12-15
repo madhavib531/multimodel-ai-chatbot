@@ -1,29 +1,50 @@
+from types import SimpleNamespace
 
-from chat_compare import call_model, MODEL, SYSTEM_PROMPT, USER_PROMPT
+import chat_compare
+from cache_manager import response_cache
 
-model = MODEL[0]
 
-print("First call:")
-first_result = call_model(
-    model,
-    SYSTEM_PROMPT,
-    USER_PROMPT,
-    use_cache=True
-)
+class FakeClient:
+    def __init__(self):
+        self.calls = 0
+        self.chat = SimpleNamespace(completions=self)
 
-print("\nFirst response received.")
+    def create(self, **kwargs):
+        self.calls += 1
+        assert kwargs["stream"] is True
+        return iter([
+            SimpleNamespace(
+                choices=[SimpleNamespace(
+                    delta=SimpleNamespace(content="Check your ")
+                )],
+                usage=None
+            ),
+            SimpleNamespace(
+                choices=[SimpleNamespace(
+                    delta=SimpleNamespace(content="order history.")
+                )],
+                usage=None
+            )
+        ])
 
-print("\nSecond call:")
-second_result = call_model(
-    model,
-    SYSTEM_PROMPT,
-    USER_PROMPT,
-    use_cache=True
-)
 
-print("\nSecond response received.")
+def test_call_model_uses_cache_without_second_api_call(monkeypatch):
+    response_cache.clear()
+    fake_client = FakeClient()
+    monkeypatch.setattr(chat_compare, "get_client", lambda: fake_client)
+    args = (
+        "openai/gpt-4.1",
+        "You are a support agent.",
+        "Where is my order?",
+        "order_tracking"
+    )
 
-print("\n--- CACHE TEST ---")
-print("Responses match:", first_result["response"] == second_result["response"])
-print("Second call TTFB:", second_result["latency_ttfb"])
-print("Second call cost:", second_result["cost"])
+    first = chat_compare.call_model(*args, use_cache=True)
+    second = chat_compare.call_model(*args, use_cache=True)
+
+    assert first["response"] == "Check your order history."
+    assert first["cache_hit"] is False
+    assert second["response"] == first["response"]
+    assert second["cache_hit"] is True
+    assert fake_client.calls == 1
+    response_cache.clear()

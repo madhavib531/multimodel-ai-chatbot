@@ -1,44 +1,51 @@
+import csv
 
-import os
-from dotenv import load_dotenv
-from openai import OpenAI
+import chat_compare
 
-# Load environment variables
-load_dotenv()
 
-# Get API key
-api_key = os.getenv("OPENROUTER_API_KEY")
+def test_save_results_replaces_matching_benchmark_record(tmp_path, monkeypatch):
+    monkeypatch.setattr(chat_compare, "RESULTS_DIR", tmp_path)
+    monkeypatch.setattr(chat_compare, "RESPONSES_DIR", tmp_path / "responses")
 
-if not api_key:
-    raise ValueError("OpenRouter API key not found!")
+    original = {
+        "model": "openai/gpt-4.1",
+        "scenario": "order_tracking",
+        "response": "First result",
+        "latency_ttfb": 1.0,
+        "latency_full": 2.0,
+        "tokens_in": 10,
+        "tokens_out": 20,
+        "cost": 0.001
+    }
+    other = {
+        **original,
+        "model": "cohere/command-a-plus",
+        "response": "Other result"
+    }
+    updated = {
+        **original,
+        "response": "Updated result",
+        "latency_ttfb": 1.5
+    }
 
-# Connect to OpenRouter
-client = OpenAI(
-    base_url="https://openrouter.ai/api/v1",
-    api_key=api_key
-)
+    chat_compare.save_results(original)
+    chat_compare.save_results(other)
+    chat_compare.save_results(updated)
 
-try:
-    response = client.chat.completions.create(
-        model="openai/gpt-4o-mini",
-        messages=[
-            {
-                "role": "system",
-                "content": "You are a helpful Hinglish customer support assistant."
-            },
-            {
-                "role": "user",
-                "content": "Mera order abhi tak deliver nahi hua. Kya karu?"
-            }
-        ]
-    )
+    with (tmp_path / "cost_latency.csv").open(
+        newline="",
+        encoding="utf-8"
+    ) as file:
+        rows = list(csv.DictReader(file))
 
-    print("\nAI RESPONSE:")
-    print(response.choices[0].message.content)
-
-    print("\nTOKEN USAGE:")
-    print(response.usage)
-
-except Exception as error:
-    print("\nAPI ERROR:")
-    print(error)
+    assert len(rows) == 2
+    matching = [
+        row for row in rows
+        if row["model"] == original["model"]
+        and row["scenario"] == original["scenario"]
+    ]
+    assert len(matching) == 1
+    assert matching[0]["latency_ttfb"] == "1.5"
+    assert (tmp_path / "responses" / "openai_gpt-4.1_order_tracking.txt").read_text(
+        encoding="utf-8"
+    ) == "Updated result"

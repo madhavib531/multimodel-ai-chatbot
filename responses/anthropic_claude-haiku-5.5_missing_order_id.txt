@@ -1,0 +1,12 @@
+Order ID nahi mil raha, koi baat nahi. Pehle ye cheezein check karein:
+
+1. **Confirmation email ya SMS:** Order place karne ke baad jo message aaya tha, usme order ID hoga. Inbox aur spam/junk folder dono dekhein.
+2. **Account ka order history:** Agar aapne account se order kiya tha, to login karke order history ya "My Orders" jaise section mein dekhein.
+3. **Payment ka record:** Bank ya UPI app ke transaction history mein order ya merchant ka naam dekhein.
+
+Mujhe ye details bataiye, taaki main sahi madad kar sakun:
+- Order kis email ya phone number se kiya tha?
+- Order ki taareekh (date) lagbhag kya thi?
+- Kaunsa product ya service order kiya tha?
+
+Dhyan rahe: order ki details verify karne se pehle main koi tracking status nahi bata sakta. Aap ye details de dein, phir hum aage badhenge.

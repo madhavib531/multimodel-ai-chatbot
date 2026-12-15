@@ -6,36 +6,30 @@ from openai.types.chat import ChatCompletionMessageParam
 import os
 import csv
 import time
+import tempfile
 from pathlib import Path
 
 from dotenv import load_dotenv
 from openai import OpenAI
 
-# Load environment variables
-load_dotenv()
-
-API_KEY = os.getenv("OPENROUTER_API_KEY")
-
-if not API_KEY:
-    raise ValueError(
-        "OPENROUTER_API_KEY not found. Check your .env file."
-    )
-
-
-# OpenRouter client
-client = OpenAI(
-    base_url="https://openrouter.ai/api/v1",
-    api_key=API_KEY
-)
-
-
 # Project directories
-BASE_DIR = Path(__file__).parent
+BASE_DIR = Path(__file__).resolve().parent
 RESPONSES_DIR = BASE_DIR / "responses"
 RESULTS_DIR = BASE_DIR / "results"
 
-RESPONSES_DIR.mkdir(exist_ok=True)
-RESULTS_DIR.mkdir(exist_ok=True)
+load_dotenv(BASE_DIR / ".env")
+
+
+def get_client():
+    api_key = os.getenv("OPENROUTER_API_KEY")
+    if not api_key:
+        raise ValueError("OPENROUTER_API_KEY is not configured.")
+    return OpenAI(
+        base_url="https://openrouter.ai/api/v1",
+        api_key=api_key,
+        timeout=60.0,
+        max_retries=2
+    )
 
 
 # Initial model: use the same model that worked in your connection test
@@ -60,21 +54,43 @@ Your responsibilities:
 - Keep responses concise and practical.
 """
 
-USER_PROMPT = """
-Maine ek product order kiya tha, but abhi tak delivery nahi hui.
-App mein expected delivery date kal thi.
-Mujhe batao ki ab main kya kar sakta hoon.
-"""
+TEST_SCENARIOS = {
+    "delayed_delivery": """
+    Maine ek product order kiya tha, but abhi tak delivery nahi hui.
+    App mein expected delivery date kal thi.
+    Mujhe batao ki ab main kya kar sakta hoon.
+    """,
+
+    "order_tracking": """
+    Mera order kahan tak pahucha hai?
+    Mujhe kaise track karna hai?
+    """,
+
+    "refund_request": """
+    Product return karna hai. Kya mujhe refund mil sakta hai?
+    Refund process samjhao.
+    """,
+
+    "missing_order_id": """
+    Mujhe apna order ID nahi mil raha.
+    Main apne order ko kaise track kar sakta hoon?
+    """
+}
 
 
-def call_model(model, system_prompt, user_prompt,use_cache=False):
+def call_model(
+    model,
+    system_prompt,
+    user_prompt,
+    scenario_name="custom",
+    use_cache=False
+):
 
     messages: list[ChatCompletionMessageParam] = [
-    {"role": "system", "content": system_prompt},
-    {"role": "user", "content": user_prompt}
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": user_prompt}
     ]
 
-        # Check cache before making an API request
     if use_cache:
         cached_response = get_cached_response(model, messages)
 
@@ -84,6 +100,7 @@ def call_model(model, system_prompt, user_prompt,use_cache=False):
 
             return {
                 "model": model,
+                "scenario":scenario_name,
                 "response": cached_response,
                 "latency_ttfb": None,
                 "latency_full": 0,
@@ -100,7 +117,7 @@ def call_model(model, system_prompt, user_prompt,use_cache=False):
     usage_data = None
 
     # Stream the response to measure TTFB
-    stream = client.chat.completions.create(
+    stream = get_client().chat.completions.create(
         model=model,
         messages=messages,
         stream=True,
@@ -118,7 +135,7 @@ def call_model(model, system_prompt, user_prompt,use_cache=False):
 
         content = chunk.choices[0].delta.content
 
-        if content:
+        if isinstance(content, str) and content:
             if first_token_time is None:
                 first_token_time = time.perf_counter()
 
@@ -142,6 +159,7 @@ def call_model(model, system_prompt, user_prompt,use_cache=False):
 
     result = {
         "model": model,
+        "scenario":scenario_name,
         "response": full_response,
         "latency_ttfb": latency_ttfb,
         "latency_full": latency_full,
@@ -152,7 +170,7 @@ def call_model(model, system_prompt, user_prompt,use_cache=False):
     }
 
     # Store response only when caching is enabled
-    if use_cache:
+    if use_cache and full_response:
         save_cached_response(model, messages, full_response)
 
     return result
@@ -160,11 +178,12 @@ def call_model(model, system_prompt, user_prompt,use_cache=False):
 
 def save_results(result):
 
-    # Save raw response
+    RESPONSES_DIR.mkdir(parents=True, exist_ok=True)
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
     safe_model_name = result["model"].replace("/", "_")
-
-    response_file = RESPONSES_DIR / f"{safe_model_name}.txt"
-
+    safe_scenario_name = result["scenario"]
+    response_file = RESPONSES_DIR / f"{safe_model_name}_{safe_scenario_name}.txt"
     response_file.write_text(
         result["response"],
         encoding="utf-8"
@@ -175,6 +194,7 @@ def save_results(result):
 
     columns = [
         "model",
+        "scenario",
         "latency_ttfb",
         "latency_full",
         "tokens_in",
@@ -182,66 +202,74 @@ def save_results(result):
         "cost"
     ]
 
-    file_exists = csv_file.exists()
+    new_row = {column: result.get(column) for column in columns}
+    rows = []
+    if csv_file.exists():
+        with csv_file.open("r", newline="", encoding="utf-8") as file:
+            reader = csv.DictReader(file)
+            if reader.fieldnames != columns:
+                raise ValueError(f"Unexpected CSV schema in {csv_file.name}.")
+            rows = [
+                {column: row.get(column, "") for column in columns}
+                for row in reader
+                if not (
+                    row.get("model") == result["model"]
+                    and row.get("scenario") == result["scenario"]
+                )
+            ]
+    rows.append(new_row)
 
-    with csv_file.open(
-        "a",
-        newline="",
-        encoding="utf-8"
-    ) as file:
-
-        writer = csv.DictWriter(file, fieldnames=columns)
-
-        if not file_exists:
+    temporary_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            newline="",
+            encoding="utf-8",
+            dir=RESULTS_DIR,
+            delete=False
+        ) as file:
+            temporary_path = Path(file.name)
+            writer = csv.DictWriter(file, fieldnames=columns)
             writer.writeheader()
-
-        writer.writerow({
-            key: result[key]
-            for key in columns
-        })
+            writer.writerows(rows)
+        os.replace(temporary_path, csv_file)
+    finally:
+        if temporary_path is not None and temporary_path.exists():
+            temporary_path.unlink()
 
 
 if __name__ == "__main__":
 
     for model in MODEL:
 
-        print(f"\n{'=' * 50}")
-        print(f"Testing model: {model}")
-        print(f"{'=' * 50}\n")
+        for scenario_name, user_prompt in TEST_SCENARIOS.items():
 
-        try:
-            result = call_model(
-                model,
-                SYSTEM_PROMPT,
-                USER_PROMPT,
-                use_cache=False
-            )
+            print(f"\n{'=' * 50}")
+            print(f"Testing model: {model}")
+            print(f"Scenario: {scenario_name}")
+            print(f"{'=' * 50}\n")
 
-            print("\n\n--- BENCHMARK RESULTS ---")
+            try:
+                result = call_model(
+                    model,
+                    SYSTEM_PROMPT,
+                    user_prompt,
+                    scenario_name,
+                    use_cache=False
+                )
 
-            print("Model:", result["model"])
-            print("TTFB:", result["latency_ttfb"])
-            print("Full latency:", result["latency_full"])
-            print("Input tokens:", result["tokens_in"])
-            print("Output tokens:", result["tokens_out"])
-            print("Cost:", result["cost"])
+                print("\n\n--- BENCHMARK RESULTS ---")
+                print("Model:", result["model"])
+                print("Scenario:", scenario_name)
+                print("TTFB:", result["latency_ttfb"])
+                print("Full latency:", result["latency_full"])
+                print("Input tokens:", result["tokens_in"])
+                print("Output tokens:", result["tokens_out"])
+                print("Cost:", result["cost"])
 
-            save_results(result)
+                save_results(result)
 
-            print("\nResults saved successfully.")
+                print("\nResults saved successfully.")
 
-        except Exception as error:
-            print(f"\nFailed to test {model}: {error}")
-
-    print("\n\n--- BENCHMARK RESULTS ---")
-
-    print("Model:", result["model"])
-    print("TTFB:", result["latency_ttfb"], "seconds")
-    print("Full latency:", result["latency_full"], "seconds")
-    print("Input tokens:", result["tokens_in"])
-    print("Output tokens:", result["tokens_out"])
-    print("Cost:", result["cost"])
-
-    save_results(result)
-
-    print("\nResponse and benchmark data saved successfully.")
+            except Exception as error:
+                print(f"\nFailed: {model} | {scenario_name}: {error}")

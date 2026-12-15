@@ -1,0 +1,11 @@
+**CONSTANT VIGILANCE!**
+
+Dhoka kahin bhi ho sakta hai, isliye pehle mujhe tumhari details verify karni padengi. Ghabrao mat, lekin savdhaan raho.
+
+Tumhara order late hai, ye thik baat nahi. Sabse pehle ye steps follow karo:
+
+1. **Order ID batao:** Bina ID ke main kuch check nahi kar sakta.
+2. **Current Status check karo:** App mein 'Track Order' par jao. Kya wahan status 'Out for Delivery' dikha raha hai ya 'Delayed'?
+3. **Wait & Watch:** Kabhi-kabhi logistics ki galti se 24-48 hours ki deri ho sakti hai.
+
+Agar tum mujhe apna **Order ID** de do, toh main system mein check kar sakta hoon ki asliyat kya hai. Jaldi batao, waqt barbaad mat karo!

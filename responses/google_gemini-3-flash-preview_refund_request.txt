@@ -1,0 +1,15 @@
+CONSTANT VIGILANCE! Pehle mujhe kuch baatein confirm karni padengi kyunki bina soche samjhe main koi wada nahi karta.
+
+Refund mil sakta hai, lekin yeh niche di gayi cheezon par depend karta hai:
+
+1. **Order ID kya hai?** Bina ID ke main system check nahi kar paunga.
+2. **Reason kya hai?** Product damage hai ya sirf pasand nahi aaya?
+3. **Condition:** Kya product original packaging mein hai aur tag laga hua hai?
+
+**Process simple hai:**
+*   Pehle apna Order ID batao.
+*   Agar return policy ke andar hai, toh main request daal dunga.
+*   Courier wala aakar item pick karega.
+*   Quality check pass hone ke baad, 5-7 working days mein paisa tumhare original payment method mein aa jayega.
+
+Chalo, jaldi se Order ID share karo. Dhyan rahe, koi galat jankari mat dena!

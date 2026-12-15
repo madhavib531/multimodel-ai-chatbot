@@ -1,26 +1,33 @@
+import pytest
 
 from cache_manager import (
     get_cached_response,
+    response_cache,
     save_cached_response
 )
 
-model = "openai/gpt-4.1"
 
-messages = [
-    {"role": "user", "content": "Where is my order?"}
-]
+@pytest.fixture(autouse=True)
+def clear_cache():
+    response_cache.clear()
+    yield
+    response_cache.clear()
 
-# First request: cache is empty
-response = get_cached_response(model, messages)
-print("First lookup:", response)
 
-# Store a response
-save_cached_response(
-    model,
-    messages,
-    "Your order is currently being processed."
-)
+def test_cache_returns_response_for_exact_model_and_messages():
+    messages = [{"role": "user", "content": "Where is my order?"}]
 
-# Second request: retrieve cached response
-response = get_cached_response(model, messages)
-print("Second lookup:", response)
+    assert get_cached_response("openai/gpt-4.1", messages) is None
+    save_cached_response(
+        "openai/gpt-4.1",
+        messages,
+        "Please check your order history."
+    )
+
+    assert get_cached_response("openai/gpt-4.1", messages) == (
+        "Please check your order history."
+    )
+    assert get_cached_response("openai/gpt-4.1", [
+        {"role": "user", "content": "Where is order 123?"}
+    ]) is None
+    assert get_cached_response("anthropic/claude-haiku-5.5", messages) is None

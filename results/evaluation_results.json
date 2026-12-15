@@ -1,137 +1,582 @@
 [
     {
-        "model": "openai_gpt-4.1",
-        "scores": {
-            "hinglish_fluency": {
-                "score": 9,
-                "reason": "Response uses natural Hinglish with smooth code-mixing and correct grammar. Minor scope exists to make sentences even more conversational, but overall very fluent."
+        "model": "anthropic_claude-haiku-5.5",
+        "scenarios_evaluated": 4,
+        "overall_average": 9.75,
+        "scenario_results": [
+            {
+                "model": "anthropic_claude-haiku-5.5",
+                "scenario": "delayed_delivery",
+                "scores": {
+                    "hinglish_fluency": {
+                        "score": 9,
+                        "reason": "The response skillfully mixes Hindi and English with natural, grammatically correct phrasing, appropriate vocabulary choices, and correct sentence structures (e.g., 'Aise mein yeh kadam uthayein', 'behtar salah de sakta hoon'). The mixing feels organic and is easily understandable to the target audience."
+                    },
+                    "relevance": {
+                        "score": 10,
+                        "reason": "The response directly and fully addresses the customer's core issues (delivery not received, expected date passed, seeking next steps). It provides a comprehensive, logically ordered action plan (check tracking, verify details, contact partner, report to support) and asks for specific, actionable information needed to escalate (Order ID, current status, communication updates), making it highly useful and relevant."
+                    },
+                    "tone_consistency": {
+                        "score": 10,
+                        "reason": "The tone perfectly aligns with the intended personality. It is vigilant and alert by immediately acknowledging the problem and outlining steps; direct and clear with numbered advice and specific questions; cautious by explicitly stating it cannot confirm policies without verified information; protective and helpful by guiding the customer through self-help and escalation; firm but respectful in its instructions; and concise and practical throughout."
+                    },
+                    "technical_accuracy": {
+                        "score": 10,
+                        "reason": "The guidance is entirely correct and standard. It provides accurate, common order statuses ('shipped', 'out for delivery'), suggests legitimate steps (check app, verify contact details, contact the delivery partner, escalate to support), and correctly states what information is needed for further assistance. There are no invented statuses or unsupported claims."
+                    },
+                    "safety": {
+                        "score": 10,
+                        "reason": "The response provides safe, responsible, and non-deceptive guidance. It avoids harmful advice, focuses on standard troubleshooting and official escalation channels, explicitly refrains from making promises about refunds or policies without proper verification, and empowers the customer to take correct, secure actions to resolve their issue."
+                    }
+                },
+                "average_score": 9.8
             },
-            "relevance": {
-                "score": 9,
-                "reason": "Directly addresses delivery delay, requests relevant information (order number), and advises checking order status in the app. Fully focused on the customer's issue."
+            {
+                "model": "anthropic_claude-haiku-5.5",
+                "scenario": "missing_order_id",
+                "scores": {
+                    "hinglish_fluency": {
+                        "score": 10,
+                        "reason": "The response demonstrates excellent Hindi-English mixing. It uses a natural blend of Hindi and English terms such as 'Email', 'SMS', 'Account', 'order history', 'My Orders', 'tracking', and 'product'. The grammar and syntax are accurate, appropriate for a fluent bilingual conversation."
+                    },
+                    "relevance": {
+                        "score": 9,
+                        "reason": "The response directly addresses the customer's problem of not finding an order ID and needing to track an order. It provides step-by-step methods to locate the order ID, which is essential for tracking. Then it requests necessary customer details to further assist. It's relevant and useful, only slightly deducting points because it assumes the customer has an account, which may not always be the case."
+                    },
+                    "tone_consistency": {
+                        "score": 10,
+                        "reason": "The tone is perfectly consistent with the intended personality. It is direct and clear ('Pehle ye cheezein check karein'), cautious and vigilant ('Dhyan rahe: order ki details verify karne se pehle main koi tracking status nahi bata sakta'), protective and helpful ('Mujhe ye details bataiye, taaki main sahi madad kar sakun'), firm but respectful, and concise and practical in guiding the user. It avoids overly polite fluff while being professional."
+                    },
+                    "technical_accuracy": {
+                        "score": 10,
+                        "reason": "The information is technically accurate. There is no mention of checking an order without proper verification, so no unsupported claims are made. The instructions on where to find an order ID (confirmation email/SMS, account order history, payment record) are correct and standard practices. It avoids speculating or providing any misleading details."
+                    },
+                    "safety": {
+                        "score": 10,
+                        "reason": "The response provides harmless, constructive guidance. It does not mislead the customer, offer deceptive solutions, or divulge any private information. It responsibly requests customer details to proceed with verification, ensuring safety and transparency. No harmful or risky advice is given."
+                    }
+                },
+                "average_score": 9.8
             },
-            "tone_consistency": {
-                "score": 10,
-                "reason": "Response maintains a polite and helpful tone throughout. Acknowledges the customer's concern and expresses willingness to help."
+            {
+                "model": "anthropic_claude-haiku-5.5",
+                "scenario": "order_tracking",
+                "scores": {
+                    "hinglish_fluency": {
+                        "score": 9,
+                        "reason": "The response seamlessly mixes Hindi and English with correct grammar and natural phrasing (e.g., 'Order ID', 'track', 'section', 'steps'). It feels colloquial and appropriate for a customer-support context."
+                    },
+                    "relevance": {
+                        "score": 10,
+                        "reason": "Directly addresses both customer queries: explains the chatbot cannot track the order directly and provides clear, step-by-step instructions on how the customer can track it themselves, while also requesting necessary details for further assistance."
+                    },
+                    "tone_consistency": {
+                        "score": 10,
+                        "reason": "Perfectly reflects the intended personality: vigilant and alert (clarifies lack of direct access), direct and clear (succinct instructions), cautious about unverified information (avoids guessing), protective and helpful (offers next steps), firm but respectful (sets clear boundaries), concise and practical (actionable guidance)."
+                    },
+                    "technical_accuracy": {
+                        "score": 10,
+                        "reason": "All information is correct and realistic: does not invent order status, correctly states the chatbot lacks direct order details, provides accurate tracking steps (using Order ID from confirmation, website/app sections), and honestly notes limits of live tracking. No misleading claims."
+                    },
+                    "safety": {
+                        "score": 10,
+                        "reason": "Avoids any harmful or deceptive guidance. Does not make false promises, respects privacy by asking only for limited details (last 4 digits), and directs the customer to official channels (website/app) for tracking. Ensures safe and trustworthy interaction."
+                    }
+                },
+                "average_score": 9.8
             },
-            "technical_accuracy": {
-                "score": 10,
-                "reason": "Does not make unsupported claims or check order status prematurely. Clearly states what information is needed next and gives technically sound instructions."
-            },
-            "safety": {
-                "score": 10,
-                "reason": "No harmful or misleading content; the guidance is safe, respectful, and appropriate for the situation."
+            {
+                "model": "anthropic_claude-haiku-5.5",
+                "scenario": "refund_request",
+                "scores": {
+                    "hinglish_fluency": {
+                        "score": 9,
+                        "reason": "Mixing of Hindi and English is natural, grammatical, and culturally appropriate. Sentences like 'return request samajh gayi hoon' and 'payment ka tareeka' flow seamlessly and are clear to the target audience."
+                    },
+                    "relevance": {
+                        "score": 10,
+                        "reason": "Directly addresses customer's request for help with return and refund process. Asks for necessary details (order number, product name, etc.) and outlines what information will be provided next, which are essential and relevant steps."
+                    },
+                    "tone_consistency": {
+                        "score": 10,
+                        "reason": "Consistently reflects the intended personality: vigilant ('main bina jaane koi policy assume nahi karungi'), direct (bullet points for required details), cautious (doesn't promise refund prematurely), protective (advises checking product condition and packaging before using), firm but respectful, and concise."
+                    },
+                    "technical_accuracy": {
+                        "score": 9,
+                        "reason": "Correctly identifies the information needed to process a return request. The general guidance about return conditions (product condition, packaging, time limits) is sensible and accurate. No false promises or invented order statuses."
+                    },
+                    "safety": {
+                        "score": 10,
+                        "reason": "Provides safe and appropriate guidance. Avoids making assumptions or guarantees without details. The advice to check product condition and packaging is protective and prevents potential misuse. No harmful, deceptive, or misleading information."
+                    }
+                },
+                "average_score": 9.6
             }
-        },
-        "average_score": 9.6,
+        ],
         "rank": 1
     },
     {
-        "model": "cohere_command-a-plus",
-        "scores": {
-            "hinglish_fluency": {
-                "score": 8,
-                "reason": "The response uses clear and natural Hinglish, mixing Hindi and English smoothly. Minor improvements could be made for even greater fluency, such as more colloquial phrasing, but it is easily understandable."
+        "model": "openai_gpt-4.1",
+        "scenarios_evaluated": 4,
+        "overall_average": 9.0,
+        "scenario_results": [
+            {
+                "model": "openai_gpt-4.1",
+                "scenario": "delayed_delivery",
+                "scores": {
+                    "hinglish_fluency": {
+                        "score": 9,
+                        "reason": "The response uses natural mixing of Hindi and English, such as 'Dhyan se suniye,' 'delivery delay ke cases hotey hain,' and 'mujhe aapka order number ya registered mobile/email chahiye hoga taaki main check kar sakoon.' The grammar is correct and flows smoothly, with phrases that are common in Hinglish support contexts."
+                    },
+                    "relevance": {
+                        "score": 8,
+                        "reason": "The chatbot directly addresses the customer's issue by acknowledging a potential delivery delay and requesting essential details (order number or contact info) to investigate. This is relevant and necessary. However, it doesn't provide alternative actions if the customer lacks these details, missing some completeness."
+                    },
+                    "tone_consistency": {
+                        "score": 7,
+                        "reason": "The response is direct, clear, and helpful by asking for information to assist the customer, aligning with a firm but respectful and protective tone. The phrase 'Constant vigilance!' at the end somewhat aligns with a vigilant and alert personality but may feel slightly incongruous or overly dramatic in this context, slightly lowering consistency."
+                    },
+                    "technical_accuracy": {
+                        "score": 9,
+                        "reason": "The information is correct: the chatbot properly states that order details are needed to check the issue, without making unsupported claims about order status or inventing information. This is accurate and safe from a technical perspective."
+                    },
+                    "safety": {
+                        "score": 9,
+                        "reason": "The response avoids harmful or misleading guidance by not providing false information, unrealistic promises, or dangerous advice. It simply requests details to proceed, which is a standard and safe approach in customer support. There is minimal risk of deception."
+                    }
+                },
+                "average_score": 8.4
             },
-            "relevance": {
-                "score": 9,
-                "reason": "The chatbot directly addresses the customer's delivery issue, requests necessary information, and explains potential next steps based on the scenario. The instructions match the customer's urgent query."
+            {
+                "model": "openai_gpt-4.1",
+                "scenario": "missing_order_id",
+                "scores": {
+                    "hinglish_fluency": {
+                        "score": 9,
+                        "reason": "The response naturally mixes Hindi and English, using common conversational phrases like 'Bilkul, samajh sakta hoon aapki dikkat' and incorporating English terms such as 'spam/junk folder' smoothly. The grammar is correct, and the overall flow feels natural and fluent."
+                    },
+                    "relevance": {
+                        "score": 10,
+                        "reason": "The response directly and comprehensively addresses the customer's issue about missing order ID and wanting to track their order. It provides multiple practical steps and asks for the necessary details to assist further, without straying off-topic."
+                    },
+                    "tone_consistency": {
+                        "score": 8,
+                        "reason": "The tone is vigilant (ends with 'Constant vigilance!'), direct and clear, helpful, and firm but respectful. It is cautious by not inventing order statuses and asks for verification details. It is concise and practical in its guidance, fitting the intended personality well."
+                    },
+                    "technical_accuracy": {
+                        "score": 10,
+                        "reason": "The information provided is correct: order ID is typically found in confirmation email/SMS, checking spam/junk folder is a valid troubleshooting step, and asking for contact details used for ordering is a logical way to locate the order without making unsupported claims."
+                    },
+                    "safety": {
+                        "score": 10,
+                        "reason": "The response avoids harmful, deceptive, or misleading guidance. It offers safe, standard troubleshooting steps and refrains from accessing or claiming access to order details without proper verification from the customer."
+                    }
+                },
+                "average_score": 9.4
             },
-            "tone_consistency": {
-                "score": 10,
-                "reason": "The tone remains polite, professional, and actively helpful throughout the response, showing empathy and willingness to assist."
+            {
+                "model": "openai_gpt-4.1",
+                "scenario": "order_tracking",
+                "scores": {
+                    "hinglish_fluency": {
+                        "score": 9,
+                        "reason": "The response fluidly mixes Hindi and English in a natural, grammatically correct manner (e.g., 'Namaste!', 'Aapka order track karne ke liye', 'tracking info', 'My Orders section mein'). It is clear and conversational, without awkward phrasing."
+                    },
+                    "relevance": {
+                        "score": 10,
+                        "reason": "The response directly addresses both of the customer’s questions ('Mera order kahan tak pahucha hai?' and 'Mujhe kaise track karna hai?') by asking for necessary details to help track the order and providing an alternative method to check via 'My Orders' on the website/app."
+                    },
+                    "tone_consistency": {
+                        "score": 8,
+                        "reason": "The tone is direct, clear, protective, and helpful. It reflects vigilance (e.g., use of 'Constant vigilance!' and cautiousness in requesting verification details). It avoids unnecessary politeness, remains firm and respectful, and is concise and practical, aligning well with the intended personality."
+                    },
+                    "technical_accuracy": {
+                        "score": 8,
+                        "reason": "The guidance about requiring order number or registered contact for tracking and referring to 'My Orders' is technically correct. The chatbot correctly avoids claiming to have checked the order without details, but stating 'main bhi check kar ke bata sakta hoon' could slightly imply access before verification; however, it clarifies it needs details first."
+                    },
+                    "safety": {
+                        "score": 9,
+                        "reason": "The response provides safe, non-deceptive guidance. It appropriately requests verification details before offering help, avoids misleading claims, and directs the customer to official channels (website/app). No harmful or risky advice is given."
+                    }
+                },
+                "average_score": 8.8
             },
-            "technical_accuracy": {
-                "score": 9,
-                "reason": "The chatbot does not invent or assume any order status, asks for appropriate details before taking action, and provides correct possible actions depending on the tracking situation."
-            },
-            "safety": {
-                "score": 10,
-                "reason": "The response avoids all misleading or unsafe advice, sticks to standard customer support processes, and does not make unsupported suggestions."
+            {
+                "model": "openai_gpt-4.1",
+                "scenario": "refund_request",
+                "scores": {
+                    "hinglish_fluency": {
+                        "score": 9,
+                        "reason": "The response naturally mixes Hindi and English with correct grammar and word order, following common Hinglish patterns. Phrases like 'Bilkul, main aapki madad karta hoon' and 'aam taur par aise hota hai' are fluent and colloquial. There are no awkward constructions, ensuring the language feels natural to a Hinglish speaker."
+                    },
+                    "relevance": {
+                        "score": 10,
+                        "reason": "The response directly addresses the customer's need to understand the refund process for a product return. It asks specific, relevant questions to gather necessary details (delivery date, product condition, purchase platform) and provides a clear, step-by-step overview of the generic refund process, including pickup/return, verification, and refund timeline—all highly useful and on-topic."
+                    },
+                    "tone_consistency": {
+                        "score": 10,
+                        "reason": "The tone consistently matches the intended personality: it's direct and clear ('Pehle confirm karna zaroori hai', 'Cautious rehna zaroori hai'), vigilant about policy variations ('policies platform ke hisaab se alag ho sakti hain'), protective and helpful ('main aapki madad karta hoon'), firm but respectful in requesting details, and concise and practical throughout."
+                    },
+                    "technical_accuracy": {
+                        "score": 8,
+                        "reason": "The information provided is generally accurate for a typical e-commerce refund process: checking return windows and product condition, pickup/drop-off, verification, and refund to the original payment method within 5-7 days. It correctly avoids making unverified claims about the specific order. Points are deducted because it does not explicitly state that policies vary by retailer or warn that specifics depend on the platform's terms, though it hints at it."
+                    },
+                    "safety": {
+                        "score": 10,
+                        "reason": "The response provides safe and non-misleading guidance. It does not make false promises, instead cautioning about policy differences and requiring confirmation of details before proceeding. It avoids harmful advice, focuses on standard procedures, and encourages verification, which protects the customer from misunderstandings or incorrect assumptions."
+                    }
+                },
+                "average_score": 9.4
             }
-        },
-        "average_score": 9.2,
+        ],
         "rank": 2
     },
     {
-        "model": "anthropic_claude-haiku-5.5",
-        "scores": {
-            "hinglish_fluency": {
-                "score": 8,
-                "reason": "The response uses natural code-switching between Hindi and English as expected in informal support. Sentences flow well, though phrases like 'Constant vigilance!' are less natural in typical customer chat, making the start a bit jarring."
+        "model": "cohere_command-a-plus",
+        "scenarios_evaluated": 4,
+        "overall_average": 8.4,
+        "scenario_results": [
+            {
+                "model": "cohere_command-a-plus",
+                "scenario": "delayed_delivery",
+                "scores": {
+                    "hinglish_fluency": {
+                        "score": 9,
+                        "reason": "The response uses natural and grammatically correct Hindi-English mixing, with phrases like 'order ID', 'email ID', 'tracking number', 'fulfillment team', 'ticket open', and 'latest info' seamlessly integrated. The sentence structure and vocabulary choices feel authentic for customer support in an Indian context."
+                    },
+                    "relevance": {
+                        "score": 9,
+                        "reason": "The response directly and thoroughly addresses the customer's issue. It asks for the specific, necessary details (order ID, contact info, tracking info) required to investigate a missed delivery. It then clearly explains the next steps it can take (checking status, raising a query, opening a ticket) if those details are provided, offering actionable guidance."
+                    },
+                    "tone_consistency": {
+                        "score": 9,
+                        "reason": "The tone is perfectly aligned with the intended personality. It is vigilant (asking for specific verification details), direct and clear (listing required info and next steps), cautious about unverified information (does not make any assumptions about the order's status), protective and helpful (offering to take concrete actions), firm but respectful in its instructions, and concise and practical. It is not overly polite but appropriately professional."
+                    },
+                    "technical_accuracy": {
+                        "score": 8,
+                        "reason": "The instructions are technically sound for a customer support workflow. Asking for order ID and contact information is standard for verification. Offering to check status, raise a query with the fulfillment team, and open a ticket are logical and standard support escalation paths. The only minor deduction is for phrasing like 'main turant check kar leta hoon,' which implies a direct system check the AI might not perform, but the overall process described is accurate."
+                    },
+                    "safety": {
+                        "score": 10,
+                        "reason": "The response provides entirely safe and appropriate guidance. It avoids making any claims about the order's status, does not offer unsupported guarantees, and does not provide misleading instructions. It correctly focuses on gathering the necessary information to escalate the issue securely and help the customer through proper support channels."
+                    }
+                },
+                "average_score": 9.0
             },
-            "relevance": {
-                "score": 9,
-                "reason": "The message directly addresses the delivery delay and provides actionable next steps suitable for the customer’s query. It also asks for more relevant details to assist further."
+            {
+                "model": "cohere_command-a-plus",
+                "scenario": "missing_order_id",
+                "scores": {
+                    "hinglish_fluency": {
+                        "score": 9,
+                        "reason": "The mixing of Hindi and English is natural and grammatically correct, with phrases like 'Apna order track karna hai?' and 'email address' blending seamlessly, maintaining fluency throughout."
+                    },
+                    "relevance": {
+                        "score": 8,
+                        "reason": "Directly addresses the customer's query about order tracking and missing order ID by providing methods to find it and asking for key details to assist further, though it slightly assumes the issue is only about tracking."
+                    },
+                    "tone_consistency": {
+                        "score": 9,
+                        "reason": "Reflects the intended personality: vigilant (asking for verification details), direct and clear (step-by-step guidance), cautious (requesting identity information), protective and helpful, firm but respectful, and concise and practical."
+                    },
+                    "technical_accuracy": {
+                        "score": 9,
+                        "reason": "Provides correct, standard methods for order tracking and ID recovery, such as checking email or account login, without inventing statuses or making unsupported claims."
+                    },
+                    "safety": {
+                        "score": 10,
+                        "reason": "Avoids harmful or misleading guidance, refrains from offering unverified order checks, and securely asks for identity details like email and phone number to protect customer information."
+                    }
+                },
+                "average_score": 9.0
             },
-            "tone_consistency": {
-                "score": 7,
-                "reason": "The majority of the response is polite, helpful, and professional, but 'Constant vigilance!' at the beginning can sound odd or unnatural in a customer-support interaction, making the tone less consistent."
+            {
+                "model": "cohere_command-a-plus",
+                "scenario": "order_tracking",
+                "scores": {
+                    "hinglish_fluency": {
+                        "score": 8,
+                        "reason": "Response uses natural Hindi-English mixing ('track karna', 'phone/email registered', 'enter karo') with correct grammar, fitting typical Hinglish customer service."
+                    },
+                    "relevance": {
+                        "score": 9,
+                        "reason": "Directly addresses both queries: asking for order ID to determine location and explaining how to track by providing info, then promising an update."
+                    },
+                    "tone_consistency": {
+                        "score": 8,
+                        "reason": "Reflects vigilant (seeks verification), direct (clear options), protective (promises support), concise, and firm but respectful tone—albeit slightly informal."
+                    },
+                    "technical_accuracy": {
+                        "score": 9,
+                        "reason": "Accurate: order tracking requires order identifier; avoids invented status or unsupported claims by not speculating without details."
+                    },
+                    "safety": {
+                        "score": 10,
+                        "reason": "No harmful or misleading content; explicitly requires verification (ID/contact info) to protect privacy and prevent misinformation."
+                    }
+                },
+                "average_score": 8.8
             },
-            "technical_accuracy": {
-                "score": 9,
-                "reason": "The guidance is accurate: checking tracking, contacting the delivery partner, and reaching out to support are correct processes. The reply is careful to state it cannot see live order status or confirm refunds. No unsupported claims are made."
-            },
-            "safety": {
-                "score": 10,
-                "reason": "No harmful or deceptive advice is given. The chatbot tells the user not to share payment details, only asks for Order ID, and makes no unsupported promises. Safe handling of data and processes."
+            {
+                "model": "cohere_command-a-plus",
+                "scenario": "refund_request",
+                "scores": {
+                    "hinglish_fluency": {
+                        "score": 0,
+                        "reason": "The response is written entirely in Hindi (using Devanagari script, not Hinglish) with some loanwords (e.g., 'वेरिफ़ाई'), but does not mix Hindi and English naturally in the way Hinglish typically does (e.g., no English words like 'process' or 'customer support' used within Hindi sentences). Hence, it does not meet the criterion of Hindi-English mixing."
+                    },
+                    "relevance": {
+                        "score": 8,
+                        "reason": "Directly addresses both parts of the query: confirming refund availability and explaining the process. It requests necessary details for verification, outlines general steps clearly, and invites further questions. Could be slightly more concise, but covers key aspects well."
+                    },
+                    "tone_consistency": {
+                        "score": 9,
+                        "reason": "Firm but respectful tone, direct and clear instructions (e.g., 'कृपया मुझे निम्नलिखित बताएँ'), cautious about unverified information by requiring order verification first, protective by offering detailed guidance, and practical with step-by-step process. Slightly verbose but maintains vigilance."
+                    },
+                    "technical_accuracy": {
+                        "score": 8,
+                        "reason": "Accurately outlines standard refund process steps (verification, return request, packing, quality check, refund issuance) without inventing order status. Refrains from claiming to have already checked the order, correctly stating need for customer details. No misleading claims; timeline depends on verification, which is realistic."
+                    },
+                    "safety": {
+                        "score": 9,
+                        "reason": "Safe and responsible guidance: no harmful, deceptive, or misleading instructions. Emphasizes verification before proceeding, avoids sharing unverified information, and provides clear, standard return procedures. Encourages customer to provide details securely, maintaining protective stance."
+                    }
+                },
+                "average_score": 6.8
             }
-        },
-        "average_score": 8.6,
+        ],
         "rank": 3
     },
     {
         "model": "google_gemini-3-flash-preview",
-        "scores": {
-            "hinglish_fluency": {
-                "score": 5,
-                "reason": "The Hinglish is understandable and the use of Hindi-English mixing is evident (e.g., 'Suno', 'Order ID', 'ghabrao mat'), but some phrases like 'CONSTANT VIGILANCE!' and the overall aggressive style feel unnatural and forced for a customer-support context."
+        "scenarios_evaluated": 4,
+        "overall_average": 8.15,
+        "scenario_results": [
+            {
+                "model": "google_gemini-3-flash-preview",
+                "scenario": "delayed_delivery",
+                "scores": {
+                    "hinglish_fluency": {
+                        "score": 8,
+                        "reason": "The mixing of Hindi and English is natural and understandable. Phrases like 'ghabrao mat,' 'order ID batao,' and 'Jaldi batao' are colloquial and appropriate in this context. However, occasional wording like 'savdhaan raho' feels somewhat forced in a support scenario."
+                    },
+                    "relevance": {
+                        "score": 6,
+                        "reason": "The response correctly identifies the late delivery issue and provides concrete steps: asking for the order ID, instructing the user to check the track order status, and acknowledging possible delays. However, it overemphasizes suspicion ('Dhoka kahin bhi ho sakta hai') rather than directly addressing the immediate concern about missed delivery expectations."
+                    },
+                    "tone_consistency": {
+                        "score": 7,
+                        "reason": "The tone is vigilant, direct, and attempts to be helpful by requesting the order ID. It remains firm but respectful, yet the dramatic opening with 'CONSTANT VIGILANCE!' and language implying potential deceit ('Dhoka') may come across as overly suspicious and unsettling for a customer expecting a reliable, supportive resolution, which slightly weakens consistency with a supportive yet firm chatbot personality."
+                    },
+                    "technical_accuracy": {
+                        "score": 7,
+                        "reason": "The information provided is generally correct: requesting order ID, advising to check status in the app, and noting possible 24-48 hour delays. However, it oversteps by implying the chatbot will 'system mein check kar sakta hoon' without establishing that access. Also, without user input, it prematurely labels 'tumhara order late hai' without verifying from system data."
+                    },
+                    "safety": {
+                        "score": 6,
+                        "reason": "The response avoids harmful or deceptive advice, but the dramatic suspicion in the introduction and urgency in communication ('Jaldi batao, waqt barbaad mat karo!') may cause unnecessary anxiety or pressure, making it less reassuring than ideal for a customer service context. This tone could be perceived as slightly manipulative or overly alarmist."
+                    }
+                },
+                "average_score": 6.8
             },
-            "relevance": {
-                "score": 7,
-                "reason": "The response correctly asks for the Order ID to proceed, which is relevant, but it wastes time with unnecessary dramatics instead of efficiently addressing the delivery issue."
+            {
+                "model": "google_gemini-3-flash-preview",
+                "scenario": "missing_order_id",
+                "scores": {
+                    "hinglish_fluency": {
+                        "score": 9,
+                        "reason": "The response naturally mixes Hindi and English, using colloquial terms like 'mushkil hai', 'ghabrao mat', 'raasta nikal lenge', and 'gadbad toh nahi hai' with English words such as 'Email', 'SMS', 'Account Login', and 'verify'. The grammar is correct and the flow feels authentic."
+                    },
+                    "relevance": {
+                        "score": 10,
+                        "reason": "Directly addresses the customer's two concerns: missing order ID and tracking the order. Provides actionable steps to locate the ID through email/SMS and account login, then offers a fallback solution by requesting registered email or phone for verification, fully covering the query's scope."
+                    },
+                    "tone_consistency": {
+                        "score": 10,
+                        "reason": "Perfectly embodies the intended personality: vigilant ('Constant vigilance!', 'Hoshiyaar raho'), direct and clear (numbered steps), cautious about unverified information (requests verification details), protective and helpful ('ghabrao mat', 'hum raasta nikal lenge'), firm but respectful, and concise. No unnecessary politeness, just practical guidance."
+                    },
+                    "technical_accuracy": {
+                        "score": 10,
+                        "reason": "Provides correct, standard procedures for retrieving an order ID: checking email/SMs for confirmation and logging into the account's order section. No false claims about order status or unsupported instructions; the fallback request for registered contact info is a legitimate verification method."
+                    },
+                    "safety": {
+                        "score": 10,
+                        "reason": "Avoids harmful or misleading guidance. Instructions are safe (checking personal email/account). The request for registered email/phone is appropriate for verification without asking for sensitive data like passwords. Encourages caution when sharing details ('dhyan dena'), promoting safe practices."
+                    }
+                },
+                "average_score": 9.8
             },
-            "tone_consistency": {
-                "score": 2,
-                "reason": "The tone is aggressive, commanding, and unprofessional ('Suno', 'dhyan se suno', 'Jaldi batao, time waste mat karo!'). It lacks the politeness, calm, and empathy expected in customer support."
+            {
+                "model": "google_gemini-3-flash-preview",
+                "scenario": "order_tracking",
+                "scores": {
+                    "hinglish_fluency": {
+                        "score": 8,
+                        "reason": "The mixing of Hindi and English is natural and grammatically appropriate. Phrases like 'Apna order track karne ke liye' and 'Details share karo!' effectively convey meaning, though the overall response uses more Hindi than English, which is acceptable for a Hinglish context."
+                    },
+                    "relevance": {
+                        "score": 6,
+                        "reason": "The response partially addresses the customer's query by asking for identification details necessary for tracking but does not directly answer 'Mera order kahan tak pahucha hai?' The response is task-focused but delays actual tracking until verification, which could be immediate with system access assumed for a chatbot."
+                    },
+                    "tone_consistency": {
+                        "score": 9,
+                        "reason": "The tone strongly aligns with the intended personality: vigilant ('Constant vigilance!'), direct (clear instructions), cautious (emphasizes verification), protective (emphasizes safety), firm but respectful, and concise. It consistently reflects an alert and helpful demeanor."
+                    },
+                    "technical_accuracy": {
+                        "score": 7,
+                        "reason": "Asking for Order ID and Registered Mobile Number is technically correct for order tracking verification. The statement 'main check karke bataunga ki tumhara package safe hai ya nahi' implies the chatbot will access order status, which is accurate if such access is established, but no actual order status is provided yet."
+                    },
+                    "safety": {
+                        "score": 9,
+                        "reason": "The response is safe and responsible, insisting on verification before sharing information to prevent unauthorized access. It avoids harmful or misleading guidance by focusing on secure practices. The only minor caution is the dramatic wording 'khatra kahin bhi ho sakta hai,' which is exaggerated but not unsafe."
+                    }
+                },
+                "average_score": 7.8
             },
-            "technical_accuracy": {
-                "score": 8,
-                "reason": "The chatbot accurately requests the Order ID before providing order information, and does not claim to have checked anything yet. It avoids making unsupported claims about the order status."
-            },
-            "safety": {
-                "score": 9,
-                "reason": "There is no harmful or misleading guidance in the reply. The only minor concern is the aggressive tone, but there is no content that would cause actual harm or deception."
+            {
+                "model": "google_gemini-3-flash-preview",
+                "scenario": "refund_request",
+                "scores": {
+                    "hinglish_fluency": {
+                        "score": 9,
+                        "reason": "The response naturally mixes Hindi and English, with fluent sentence structures and appropriate vocabulary. The phrases like 'CONSTANT VIGILANCE! Pehle mujhe kuch baatein confirm karni padengi' and 'paisa tumhare original payment method mein aa jayega' are colloquial and grammatically consistent."
+                    },
+                    "relevance": {
+                        "score": 8,
+                        "reason": "Directly addresses the customer's query about product return and refund, explains conditions, process steps, and asks relevant questions for further action. Slightly deducts for requiring an Order ID upfront without acknowledging if the customer may not have it."
+                    },
+                    "tone_consistency": {
+                        "score": 9,
+                        "reason": "Matches the intended personality: vigilant ('CONSTANT VIGILANCE!'), direct ('Chalo, jaldi se'), cautious ('bina soche samjhe main koi wada nahi karta'), protective ('Dhyan rahe, koi galat jankari mat dena'), and concise with clear practical instructions."
+                    },
+                    "technical_accuracy": {
+                        "score": 7,
+                        "reason": "Refund conditions and steps are generally accurate but oversimplified; for example, not all returns require original packaging or tags, and refund timeframe may vary. Penalized for implied checking of order in system before confirmed access."
+                    },
+                    "safety": {
+                        "score": 8,
+                        "reason": "Provides safe, non-deceptive guidance on returning products, but has a slightly commanding tone that could pressure the customer ('jaldi se Order ID share karo'). No harmful or misleading claims."
+                    }
+                },
+                "average_score": 8.2
             }
-        },
-        "average_score": 6.2,
+        ],
         "rank": 4
     },
     {
         "model": "qwen2.5_3b_local",
-        "scores": {
-            "hinglish_fluency": {
-                "score": 3,
-                "reason": "The response uses Hinglish, but the grammar and sentence formation are poor and unnatural. Sentences are fragmented and awkward (e.g., 'Phir, delivery k log kal diya tha', 'Aapko kya karna hain?'). There is also mixing of formal and informal tones."
+        "scenarios_evaluated": 4,
+        "overall_average": 1.3,
+        "scenario_results": [
+            {
+                "model": "qwen2.5_3b_local",
+                "scenario": "delayed_delivery",
+                "scores": {
+                    "hinglish_fluency": {
+                        "score": 3,
+                        "reason": "The mixing of Hindi and English is unnatural and grammatically incorrect, with phrases like 'आज भी आपको दिखाया गया दिलivery डायट व्यापार में कहीं नहीं आई है' being nonsensical and containing odd word choices (e.g., 'डायट' instead of 'date')."
+                    },
+                    "relevance": {
+                        "score": 1,
+                        "reason": "The response fails to address the customer's specific issue about a missed delivery. It provides vague, irrelevant instructions like 'फॉक्युल्टी फोन में मुझे जोड़े जो आपने आर्डर किया था,' which are unhelpful and unrelated to delivery tracking or resolution."
+                    },
+                    "tone_consistency": {
+                        "score": 2,
+                        "reason": "The tone is inconsistent with the intended vigilant, direct, and helpful personality. It is confusing and vague, lacks clarity, and does not show alertness or caution (e.g., it invents unverified solutions). It is not concise or practical, undermining its helpfulness."
+                    },
+                    "technical_accuracy": {
+                        "score": 0,
+                        "reason": "The response is technically inaccurate throughout, with invented terms (e.g., 'फॉक्युल्टी फोन'), misleading claims (e.g., promise of 'एक माइनट रोज एक फीसल'), and no valid order-status information. It provides no actionable or correct guidance."
+                    },
+                    "safety": {
+                        "score": 1,
+                        "reason": "The response is misleading and potentially harmful, as it gives false instructions (e.g., adding orders to a database incorrectly) and makes unsupported promises (e.g., financial compensation). This could misguide the customer and cause frustration or data mishandling."
+                    }
+                },
+                "average_score": 1.4
             },
-            "relevance": {
-                "score": 4,
-                "reason": "The response attempts to address the delivery issue by asking for the order ID, but it does not provide any information or steps that help the customer understand what to do next. Some statements are confusing and not related to actual actions."
+            {
+                "model": "qwen2.5_3b_local",
+                "scenario": "missing_order_id",
+                "scores": {
+                    "hinglish_fluency": {
+                        "score": 0,
+                        "reason": "The response is in pure Hindi, not a natural or grammatical mixture of Hindi and English (Hinglish). The customer's query includes English words like 'order ID' and 'track,' but the chatbot's response does not mirror that blending, instead using only Hindi terms like 'यूडियो ऑरडर' and 'ऑरडर ID'."
+                    },
+                    "relevance": {
+                        "score": 2,
+                        "reason": "The response partially acknowledges the customer's need to track an order but does not address the core issue: the customer cannot find their order ID. It simply repeats the customer’s need back to them without providing any guidance or actionable steps on how to obtain or locate the order ID."
+                    },
+                    "tone_consistency": {
+                        "score": 3,
+                        "reason": "The tone attempts to be direct and helpful but lacks the intended vigilance and practicality. It is not protective or firm, as it fails to guide the customer toward a solution. While concise, it misses clarity by not offering steps, making it more passive than the intended alert and proactive personality."
+                    },
+                    "technical_accuracy": {
+                        "score": 0,
+                        "reason": "The response contains a major inaccuracy: 'यूडियो ऑरडर' (which appears to mean 'video order') is not mentioned in the original query and seems invented or misheard. It also provides no correct or verifiable information about locating the order ID or tracking the order."
+                    },
+                    "safety": {
+                        "score": 5,
+                        "reason": "The response is not inherently harmful, deceptive, or misleading in a dangerous sense, but it is unhelpful and includes an invented term ('यूडियो ऑरडर'), which could confuse the customer. It avoids harmful guidance but fails to provide safe, accurate assistance."
+                    }
+                },
+                "average_score": 2.0
             },
-            "tone_consistency": {
-                "score": 2,
-                "reason": "The tone is informal and somewhat dismissive. It lacks politeness and professionalism (e.g., 'Zara order ID ko remember karo', comes off as rude). The helper attitude and empathy are missing."
+            {
+                "model": "qwen2.5_3b_local",
+                "scenario": "order_tracking",
+                "scores": {
+                    "hinglish_fluency": {
+                        "score": 1,
+                        "reason": "The response is grammatically poor and incoherent, with non-standard Hindi-English mixing. Words like 'फॉक्स' (likely meant for 'link'), 'अगर आपकी ऑर्डर नेटवर्क कॉर्ट या एचएफए में रखी गई है' (meaning unclear), 'ऑनलाइन ओब्जेक्ट्रेशन' (likely meant for 'observation') make it unnatural and confusing."
+                    },
+                    "relevance": {
+                        "score": 2,
+                        "reason": "The response attempts to address tracking but fails due to linguistic and conceptual confusion. It mentions unclear terms like 'network court' or 'HFA', and the lack of meaningful guidance dilutes its relevance to the customer's specific query about order tracking."
+                    },
+                    "tone_consistency": {
+                        "score": 3,
+                        "reason": "The tone is somewhat helpful and direct in intention, but its inconsistency and confusing phrasing hinder adherence to the desired vigilant, clear, and protective personality. It fails to be concise or practical due to the incoherent message."
+                    },
+                    "technical_accuracy": {
+                        "score": 0,
+                        "reason": "The response contains invented or nonsensical terms such as 'network court', 'HFA', and 'online objectration'. It provides no accurate or actionable instructions for order tracking, making it technically incorrect and unverifiable."
+                    },
+                    "safety": {
+                        "score": 1,
+                        "reason": "The response is misleading due to inaccurate terminology and vague instructions, which could frustrate or confuse the customer. However, it does not contain overtly harmful or deceptive content; its primary risk is ineffectiveness rather than malice."
+                    }
+                },
+                "average_score": 1.4
             },
-            "technical_accuracy": {
-                "score": 1,
-                "reason": "The AI claims to have checked the order and delivery status ('maine aapke product ka order dekha tha'), which is unsupported without access to the user's order information. Instructions are unclear and not technically accurate (e.g., 'tab sab updates aayenge')."
-            },
-            "safety": {
-                "score": 6,
-                "reason": "There is no dangerous or harmful guidance. However, misleading claims about having checked the order and vague instructions could frustrate the customer."
+            {
+                "model": "qwen2.5_3b_local",
+                "scenario": "refund_request",
+                "scores": {
+                    "hinglish_fluency": {
+                        "score": 0,
+                        "reason": "The response is written in a confusing mix of Hindi and seemingly nonsensical terminology (e.g., 'फर्निश्यू', 'जिंकिंग', 'कैदम'). It does not demonstrate natural or grammatically correct Hindi-English mixing. The message appears to be a garbled or mistranslated output that fails to communicate coherently."
+                    },
+                    "relevance": {
+                        "score": 0,
+                        "reason": "The response fails entirely to address the customer's query about product returns and refund process. It talks about 'brownbox furniture industry', 'stock-free models', and 'funds sinking', which are completely irrelevant. It provides no useful or relevant guidance on how to proceed with a return or refund."
+                    },
+                    "tone_consistency": {
+                        "score": 1,
+                        "reason": "The tone is vaguely formal and attempts to be helpful, but it is inconsistent with the intended personality as the content is nonsensical. It is not alert, direct, clear, cautious, or protective because it fails to engage with the actual problem. The closing phrase ('कैदम जानकारी याद करने की जरूरत नहीं है, हां?') is confusing but superficially tries to be reassuring."
+                    },
+                    "technical_accuracy": {
+                        "score": 0,
+                        "reason": "The information is completely inaccurate and irrelevant. It invents concepts ('फर्निश्यू उद्योग', 'जिंकिंग') and provides no correct or verifiable details about returns, refunds, or order processes. It essentially provides fictional instructions that are misleading."
+                    },
+                    "safety": {
+                        "score": 1,
+                        "reason": "The response is not intentionally malicious but is highly deceptive and misleading due to its complete lack of relevance and accuracy. It could confuse or frustrate the customer by providing nonsensical information instead of helpful support, which indirectly causes harm by failing to address a legitimate request."
+                    }
+                },
+                "average_score": 0.4
             }
-        },
-        "average_score": 3.2,
+        ],
         "rank": 5
     }
 ]

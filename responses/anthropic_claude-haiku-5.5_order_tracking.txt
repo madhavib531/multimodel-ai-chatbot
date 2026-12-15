@@ -1,0 +1,12 @@
+Aapka order abhi kahan hai, yeh main directly nahi dekh sakta, kyunki mere paas aapke order ki details available nahi hain. Andaza lagakar kuch batana sahi nahi hoga.
+
+**Order track karne ke liye:**
+1. Apne order confirmation email ya SMS mein diya gaya **Order ID** check karein.
+2. Hamaare website ya app mein **"My Orders"** ya **"Track Order"** section mein jaayein.
+3. Wahan Order ID daal kar latest status dekh sakte hain.
+
+**Mujhe ye batayein taaki main aur madad kar sakun:**
+- Aapka **Order ID** (jo confirmation mein hai)
+- Jis email ya phone number se order kiya tha, uska detail (sirf last 4 digits kaafi hain)
+
+Order ID milne par bhi main live tracking nahi dekh paunga, lekin aapko sahi steps aur agla kadam batane mein poori madad karunga.

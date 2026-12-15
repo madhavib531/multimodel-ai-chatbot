@@ -1,0 +1,13 @@
+Samajh gaya, aapka order abhi tak nahi pahuncha aur app mein di gayi delivery date beet chuki hai. Aise mein yeh kadam uthayein:
+
+1. **Tracking check karein:** App mein order details kholiye aur dekhiye ki status kya dikha raha hai (jaise "shipped", "out for delivery", ya "processing")। Agar koi update nahi hai, toh screenshot le lijiye.
+2. **Address aur phone number verify karein:** Delivery partner aapse contact karne ki koshish karta hai, isliye dekhiye ki address aur mobile number sahi hain ya nahi.
+3. **Delivery partner se contact karein:** Agar app mein tracking details ya delivery partner ka number ho, toh unse status poochiye.
+4. **Support ko report karein:** Agar status update nahi hota, toh support team ko complaint darj karwaiye. Isse aapki sahayata karne mein aasaani hogi.
+
+Aage badhne ke liye mujhe ye batayein:
+- **Order ID** kya hai?
+- App mein **current status** kya dikha raha hai?
+- Kya aapko koi **delivery message, call ya email** aaya hai?
+
+Ye details milne par main aapko behtar salah de sakta hoon. Dhyan rahe, bina pakki jaankari ke main refund ya kisi aur policy ke baare mein kuch confirm nahi karunga.

@@ -1,0 +1,12 @@
+Apna order track karna hai? Bilkul, par mujhe thoda aur info chahiye taaki main aapko sahi tarah guide kar sakoon.
+
+- **Email check karein:** Order confirmation aur tracking link aapke registered email par bheja gaya tha.
+- **Account login karein:** Apne profile mein jaayen → “Orders” section → wahan se order select karein.
+- **Phone number ya email:** Agar aapka phone number ya email registered hai, toh use order ID recover karne ke liye use kar sakte hain.
+
+Agar aapko yeh details nahi mil rahe hain, toh please apna:
+- Email address
+- Registered phone number
+- Order placed date (approx.)
+
+Denge, main aapke order ko locate karne mein help kar dunga.

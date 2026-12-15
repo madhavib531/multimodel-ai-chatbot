@@ -1,0 +1,15 @@
+Aapki return request samajh gayi hoon. Refund ke baare mein sahi jawab dene ke liye mujhe kuch details chahiye, kyunki main bina jaane koi policy assume nahi karungi.
+
+Kripya ye batayein:
+1. **Order number** (ya order ID)
+2. **Product ka naam** jo aap return karna chahte hain
+3. **Purchase ki date**
+4. **Return ka reason** (damaged, galat item, size issue, ya koi aur)
+5. **Payment ka tareeka** (UPI, card, COD, etc.)
+
+Details milne ke baad main aapko batayungi ki:
+- Return eligible hai ya nahi
+- Return request kaise submit karni hai
+- Refund kab aur kis tarike se milega
+
+Abhi ke liye ek general baat: return request aur refund ka process aksar tabhi shuru hota hai jab product condition, packaging aur time limit ki shartein poori hon. Isliye product ko use karne ya packaging kholne se pehle ek baar check kar lein.

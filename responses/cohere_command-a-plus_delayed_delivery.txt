@@ -1,0 +1,9 @@
+Aapki madad karne ke liye mujhe thoda aur info chahiye.
+
+- Order ID (ya order number) aapke pass hai na?
+- Order ke saath registered email ID ya phone number bhi batayen.
+- Kya aapke paas tracking number ya delivery confirmation ka message aaya hai?
+
+Agar aap in details ko share karte hain, to main aapke order ka status check kar sakta hoon aur fulfillment team ke saath query raise kar sakta hoon. Agar aapne app refresh kar liya hai aur abhi bhi koi update nahi mil raha hai, to hum ek ticket open kar denge jis se aapko latest info milti rahegi.
+
+Please aapke order ka reference details send kar dijiye, main turant check kar leta hoon.

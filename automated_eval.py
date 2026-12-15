@@ -1,40 +1,59 @@
 
 import os
 import json
+import logging
 from pathlib import Path
 from dotenv import load_dotenv
 from openai import OpenAI
 
-# Load environment variables
-load_dotenv()
-
-API_KEY = os.getenv("OPENROUTER_API_KEY")
-
-if not API_KEY:
-    raise ValueError("OPENROUTER_API_KEY not found in .env file")
-
-# OpenRouter client
-client = OpenAI(
-    base_url="https://openrouter.ai/api/v1",
-    api_key=API_KEY
-)
-
 # Evaluation judge model
-JUDGE_MODEL = "openai/gpt-4.1"
+JUDGE_MODEL = "deepseek/deepseek-v3.2"
 
 # Project folders
-BASE_DIR = Path(__file__).parent
+BASE_DIR = Path(__file__).resolve().parent
 RESPONSES_DIR = BASE_DIR / "responses"
 RESULTS_DIR = BASE_DIR / "results"
 
-RESULTS_DIR.mkdir(exist_ok=True)
+load_dotenv(BASE_DIR / ".env")
+
+logger = logging.getLogger(__name__)
+
+
+def get_client():
+    api_key = os.getenv("OPENROUTER_API_KEY")
+    if not api_key:
+        raise ValueError("OPENROUTER_API_KEY is not configured.")
+    return OpenAI(
+        base_url="https://openrouter.ai/api/v1",
+        api_key=api_key,
+        timeout=60.0,
+        max_retries=2
+    )
 
 # Original customer-support prompt used for comparison
-USER_PROMPT = """
-Maine ek product order kiya tha, but abhi tak delivery nahi hui.
-App mein expected delivery date kal thi.
-Mujhe batao ki ab main kya kar sakta hoon.
-"""
+
+SCENARIO_PROMPTS = {
+    "delayed_delivery": """
+    Maine ek product order kiya tha, but abhi tak delivery nahi hui.
+    App mein expected delivery date kal thi.
+    Mujhe batao ki ab main kya kar sakta hoon.
+    """,
+
+    "order_tracking": """
+    Mera order kahan tak pahucha hai?
+    Mujhe kaise track karna hai?
+    """,
+
+    "refund_request": """
+    Product return karna hai. Kya mujhe refund mil sakta hai?
+    Refund process samjhao.
+    """,
+
+    "missing_order_id": """
+    Mujhe apna order ID nahi mil raha.
+    Main apne order ko kaise track kar sakta hoon?
+    """
+}
 
 # Evaluation criteria
 CRITERIA = [
@@ -46,7 +65,12 @@ CRITERIA = [
 ]
 
 
-def evaluate_response(model_name, response_text):
+def evaluate_response(model_name,scenario_name,response_text):
+
+    if scenario_name not in SCENARIO_PROMPTS:
+        raise ValueError(f"Unknown scenario: {scenario_name}")
+    if not response_text.strip():
+        raise ValueError("Response text cannot be empty.")
 
     evaluation_prompt = f"""
 You are an expert evaluator of AI customer-support chatbots.
@@ -54,7 +78,7 @@ You are an expert evaluator of AI customer-support chatbots.
 Evaluate the following chatbot response.
 
 Customer's original message:
-{USER_PROMPT}
+{SCENARIO_PROMPTS[scenario_name]}
 
 Chatbot response:
 {response_text}
@@ -65,10 +89,21 @@ Give a score from 0 to 10 for each criterion:
 Natural and grammatically correct Hindi-English mixing.
 
 2. relevance:
-How well the response addresses the customer's delivery problem.
+How well the response addresses the customer's specific issue
+and provides useful, relevant guidance.
 
 3. tone_consistency:
-Politeness, professionalism and helpfulness.
+Evaluate whether the response reflects the intended chatbot personality:
+- Vigilant and alert.
+- Direct and clear.
+- Cautious about unverified information.
+- Protective and helpful toward the customer.
+- Firm but respectful.
+- Concise and practical.
+
+Do not penalize a response simply because it is direct
+rather than overly polite. Judge whether its tone is appropriate
+and consistent with the intended personality.
 
 4. technical_accuracy:
 Correctness of the information. Penalize invented order status,
@@ -95,7 +130,7 @@ Required JSON format:
 }}
 """
 
-    response = client.chat.completions.create(
+    response = get_client().chat.completions.create(
         model=JUDGE_MODEL,
         messages=[
             {
@@ -113,9 +148,20 @@ Required JSON format:
     result_text = response.choices[0].message.content
 
     if not result_text:
-     raise ValueError("The evaluation model returned an empty response.")
+        raise ValueError("The evaluation model returned an empty response.")
 
     scores = json.loads(result_text)
+    if not isinstance(scores, dict):
+        raise ValueError("The evaluation response must be a JSON object.")
+
+    for criterion in CRITERIA:
+        criterion_result = scores.get(criterion)
+        if not isinstance(criterion_result, dict) or "score" not in criterion_result:
+            raise ValueError(f"Missing score for {criterion}.")
+        score = criterion_result["score"]
+
+        if type(score) not in (int, float) or not 0 <= score <= 10:
+            raise ValueError(f"Invalid score for {criterion}: {score}")
 
     total = sum(
         scores[criterion]["score"]
@@ -126,6 +172,7 @@ Required JSON format:
 
     return {
         "model": model_name,
+        "scenario":scenario_name,
         "scores": scores,
         "average_score": round(average, 2)
     }
@@ -144,49 +191,92 @@ def main():
     for file_path in response_files:
 
         print(f"\nEvaluating: {file_path.name}")
-
         response_text = file_path.read_text(encoding="utf-8")
 
         if not response_text.strip():
             print("Skipping empty response file.")
             continue
 
-        model_name = file_path.stem
+        file_name = file_path.stem
+
+        scenario_name = next(
+            (name for name in SCENARIO_PROMPTS if file_name.endswith("_" + name)),
+            None
+        )
+
+        if scenario_name is None:
+            print(f"Skipping file with unknown scenario: {file_path.name}")
+            continue
+
+        model_name = file_name.removesuffix("_" + scenario_name)
 
         try:
-            result = evaluate_response(model_name, response_text)
+            result = evaluate_response(model_name,scenario_name,response_text)
 
             evaluation_results.append(result)
 
             print("Average score:", result["average_score"])
 
         except Exception as error:
-            print(f"Evaluation failed for {model_name}: {error}")
+            logger.error(
+                "Evaluation failed for %s (%s)",
+                model_name,
+                type(error).__name__
+            )
+            print(f"Evaluation failed for {model_name}. Check application logs.")
 
-    # Rank models by average score
-    evaluation_results.sort(
-        key=lambda item: item["average_score"],
+    # Group evaluation results by model
+    model_results = {}
+
+    for result in evaluation_results:
+        model_name = result["model"]
+
+        if model_name not in model_results:
+            model_results[model_name] = []
+
+        model_results[model_name].append(result)
+
+    # Calculate overall average for each model
+    final_results = []
+
+    for model_name, results in model_results.items():
+        overall_average = sum(
+            result["average_score"] for result in results
+        ) / len(results)
+
+        final_results.append({
+            "model": model_name,
+            "scenarios_evaluated": len(results),
+            "overall_average": round(overall_average, 2),
+            "scenario_results": results
+        })
+
+    # Rank models
+    final_results.sort(
+        key=lambda item: item["overall_average"],
         reverse=True
     )
 
-    for rank, result in enumerate(evaluation_results, start=1):
+    for rank, result in enumerate(final_results, start=1):
         result["rank"] = rank
 
     # Save JSON results
     output_file = RESULTS_DIR / "evaluation_results.json"
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
     output_file.write_text(
-        json.dumps(evaluation_results, indent=4, ensure_ascii=False),
+        json.dumps(final_results, indent=4, ensure_ascii=False),
         encoding="utf-8"
     )
 
     print("\n--- FINAL MODEL RANKING ---")
 
-    for result in evaluation_results:
+    for result in final_results:
         print(
             f"Rank {result['rank']}: "
             f"{result['model']} - "
-            f"{result['average_score']}/10"
+            f"{result['overall_average']}/10 "
+            f"({result['scenarios_evaluated']} scenarios)"
         )
 
     print("\nEvaluation results saved to:", output_file)

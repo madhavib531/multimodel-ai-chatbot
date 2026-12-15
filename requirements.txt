@@ -5,3 +5,17 @@ python-dotenv
 pandas
 matplotlib
 psutil
+streamlit
+supabase
+cachetools
+chromadb
+sentence-transformers
+requests
+pytest
+fastapi
+uvicorn
+itsdangerous
+httpx
+email-validator
+psycopg[binary]
+psycopg-pool

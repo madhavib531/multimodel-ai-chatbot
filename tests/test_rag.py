@@ -1,93 +1,86 @@
+import rag.rag_pipeline as rag_pipeline
 
-import os
-from openai.types.chat import ChatCompletionMessageParam
-from pathlib import Path
 
-from dotenv import load_dotenv
-from openai import OpenAI
+class FakeEmbeddingModel:
+    def encode(self, values, normalize_embeddings):
+        assert normalize_embeddings is True
+        if isinstance(values, str):
+            return FakeVectors([1.0, 0.0])
+        return FakeVectors([[1.0, 0.0] for _ in values])
 
-from rag.rag_pipeline import (
-    index_documents,
-    retrieve_context
-)
 
-# Load OpenRouter API key
-BASE_DIR = Path(__file__).parent
-load_dotenv(BASE_DIR / ".env")
+class FakeVectors(list):
+    def tolist(self):
+        return list(self)
 
-API_KEY = os.getenv("OPENROUTER_API_KEY")
 
-if not API_KEY:
-    raise ValueError("OPENROUTER_API_KEY not found in .env")
+class FakeCollection:
+    def __init__(self):
+        self.documents = []
+        self.upserts = 0
 
-# OpenRouter client
-client = OpenAI(
-    base_url="https://openrouter.ai/api/v1",
-    api_key=API_KEY
-)
+    def count(self):
+        return len(self.documents)
 
-MODEL = "openai/gpt-4.1"
+    def upsert(self, ids, documents, embeddings, metadatas):
+        self.documents = documents
+        self.upserts += 1
 
-# Step 1: Index knowledge-base documents
-index_documents()
+    def query(self, query_embeddings, n_results):
+        return {
+            "documents": [self.documents[:n_results]],
+            "metadatas": [[{"source": "support.txt"}] * n_results],
+            "distances": [[0.1] * n_results]
+        }
 
-# Step 2: Ask a Hinglish question
-question = "Mera order abhi tak deliver nahi hua. Main kya karun?"
 
-print("\nCustomer Question:", question)
+def test_empty_knowledge_base_does_not_initialize_embedding_model(
+    tmp_path,
+    monkeypatch
+):
+    collection = FakeCollection()
+    monkeypatch.setattr(rag_pipeline, "_collection", collection)
+    monkeypatch.setattr(rag_pipeline, "DOCUMENTS_DIR", tmp_path)
+    monkeypatch.setattr(
+        rag_pipeline,
+        "_get_embedding_model",
+        lambda: (_ for _ in ()).throw(AssertionError("model should stay unloaded"))
+    )
 
-# Step 3: Retrieve relevant information
-results = retrieve_context(question)
-
-retrieved_documents = results.get("documents")
-
-if not retrieved_documents or not retrieved_documents[0]:
-    print("No relevant information found.")
-    raise SystemExit
-
-context = "\n".join(retrieved_documents[0])
-
-print("\nRetrieved Context:")
-print(context)
-
-# Step 4: Send question and context to the LLM
-messages :list[ChatCompletionMessageParam]=[
-    {
-        "role": "system",
-        "content": """
-        You are a helpful customer-support chatbot.
-
-        Instructions:
-        - Always respond in natural Hinglish.
-        - Use simple Hindi-English mixed language.
-        - Answer using the provided knowledge-base context.
-        - Do not invent policies or order details.
-        - If information is insufficient, ask for clarification.
-        - Keep the response concise and polite.
-        """
-    },
-    {
-        "role": "user",
-        "content": f"""
-        Customer Question:
-        {question}
-
-        Retrieved Knowledge-Base Context:
-        {context}
-
-        Provide the customer with a helpful Hinglish response.
-        """
+    assert rag_pipeline.retrieve_context("Where is my order?") == {
+        "documents": [[]],
+        "metadatas": [[]],
+        "distances": [[]]
     }
-]
 
-response = client.chat.completions.create(
-    model=MODEL,
-    messages=messages,
-    temperature=0.3
-)
 
-# Step 5: Display final answer
-answer = response.choices[0].message.content
+def test_retrieval_indexes_documents_lazily(tmp_path, monkeypatch):
+    (tmp_path / "support.txt").write_text(
+        "Orders can be tracked from the My Orders page.",
+        encoding="utf-8"
+    )
+    collection = FakeCollection()
+    monkeypatch.setattr(rag_pipeline, "_collection", collection)
+    monkeypatch.setattr(rag_pipeline, "DOCUMENTS_DIR", tmp_path)
+    monkeypatch.setattr(
+        rag_pipeline,
+        "_get_embedding_model",
+        lambda: FakeEmbeddingModel()
+    )
 
-print("\n--- FINAL HINGLISH RESPONSE ---")
-print(answer)
+    results = rag_pipeline.retrieve_context("How can I track my order?", top_k=2)
+
+    assert results["documents"] == [[
+        "Orders can be tracked from the My Orders page."
+    ]]
+    assert collection.upserts == 1
+    assert results["distances"] == [[0.1]]
+
+
+def test_rejects_invalid_chunk_settings():
+    try:
+        rag_pipeline.split_into_chunks("some text", chunk_size=2, overlap=2)
+    except ValueError as error:
+        assert "chunk_size" in str(error)
+    else:
+        raise AssertionError("Invalid overlap should be rejected.")
