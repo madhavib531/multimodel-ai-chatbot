@@ -121,7 +121,14 @@ def require_authenticated_user() -> tuple[Optional[Any], Optional[dict[str, str]
         st.error("Authentication is misconfigured on the server.")
         return None, None
 
-    session_cookie = st.context.cookies.get(SESSION_COOKIE_NAME)
+    handoff_code = st.query_params.get("handoff")
+    if handoff_code:
+        del st.query_params["handoff"]  # remove the code from the address bar
+        exchanged = _exchange_handoff(fastapi_internal_url, internal_secret, handoff_code)
+        if exchanged:
+            st.session_state["backend_session_cookie"] = exchanged
+
+    session_cookie = _get_session_cookie()
     if not session_cookie:
         _clear_user_state()
         logged_out_msg = (
