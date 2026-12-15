@@ -971,7 +971,7 @@ async def signup(request: Request):
         )
 
     try:
-        creds = Credentials(
+        creds = SignupCredentials(
             email=raw_email,
             password=password,
             confirm_password=str(confirm_password) if confirm_password is not None else None,
