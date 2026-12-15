@@ -41,7 +41,7 @@ def _should_bypass_proxy(url: str) -> bool:
 def _exchange_handoff(fastapi_internal_url: str, internal_secret: str, code: str) -> Optional[str]:
     try:
         with httpx.Client(
-            timeout=5.0,
+            timeout=3.0,
             trust_env=not _should_bypass_proxy(fastapi_internal_url),
         ) as client:
             resp = client.get(
