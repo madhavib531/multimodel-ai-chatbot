@@ -29,7 +29,7 @@ def _get_setting(name: str, default: str = "") -> str:
 
 
 def _clear_user_state() -> None:
-    for key in ("user", "messages", "conversation_id", "history_selector", "auth_user_id"):
+    for key in ("user", "messages", "conversation_id", "history_selector", "auth_user_id", "backend_session_cookie"):
         st.session_state.pop(key, None)
 
 
@@ -37,6 +37,30 @@ def _should_bypass_proxy(url: str) -> bool:
     host = (urlparse(url).hostname or "").lower()
     return host in {"localhost", "127.0.0.1", "::1"}
 
+
+def _exchange_handoff(fastapi_internal_url: str, internal_secret: str, code: str) -> Optional[str]:
+    try:
+        with httpx.Client(
+            timeout=5.0,
+            trust_env=not _should_bypass_proxy(fastapi_internal_url),
+        ) as client:
+            resp = client.get(
+                f"{fastapi_internal_url}/auth/internal/handoff",
+                params={"code": code},
+                headers={"X-Internal-Secret": internal_secret},
+            )
+    except Exception as exc:
+        logger.warning("Session handoff request failed (%s)", type(exc).__name__)
+        return None
+    if resp.status_code != 200:
+        return None
+    return resp.json().get("session_cookie")
+
+
+def _get_session_cookie() -> Optional[str]:
+    return st.context.cookies.get(SESSION_COOKIE_NAME) or st.session_state.get(
+        "backend_session_cookie"
+    )
 
 def _render_login_prompt(fastapi_public_url: str, message: Optional[str] = None) -> None:
     st.title("Welcome to AI Customer Support")

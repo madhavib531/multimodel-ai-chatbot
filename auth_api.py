@@ -151,6 +151,32 @@ _csrf_serializer = URLSafeTimedSerializer(
     settings.session_secret_key, salt="ai-chat-csrf-token"
 )
 
+_HANDOFF_TTL_SECONDS = 60
+_handoffs: dict[str, tuple[str, float]] = {}
+_handoff_lock = threading.Lock()
+
+
+def _create_handoff(raw_session_id: str) -> str:
+    code = secrets.token_urlsafe(32)
+    now = time.time()
+    with _handoff_lock:
+        for key, (_, expires_at) in list(_handoffs.items()):
+            if expires_at < now:
+                _handoffs.pop(key, None)
+        _handoffs[code] = (
+            _sign_session_cookie(raw_session_id),
+            now + _HANDOFF_TTL_SECONDS,
+        )
+    return code
+
+
+def _consume_handoff(code: str) -> Optional[str]:
+    with _handoff_lock:
+        item = _handoffs.pop(code, None)  # single use
+    if item is None:
+        return None
+    signed_cookie, expires_at = item
+    return signed_cookie if time.time() <= expires_at else None
 
 class AuthCredentials(BaseModel):
     email: EmailStr
@@ -968,11 +994,12 @@ async def signup(request: Request):
         _set_session_cookie(resp, raw_session_id)
         return resp
 
-    resp = RedirectResponse(
-        url=settings.streamlit_app_url, status_code=status.HTTP_303_SEE_OTHER
-    )
-    _set_session_cookie(resp, raw_session_id)
-    return resp
+        resp = RedirectResponse(
+        url=f"{settings.streamlit_app_url}/?handoff={_create_handoff(raw_session_id)}",
+        status_code=status.HTTP_303_SEE_OTHER,
+         )
+        _set_session_cookie(resp, raw_session_id)
+        return resp
 
 
 @app.post("/auth/login")
@@ -1063,9 +1090,10 @@ async def login(request: Request):
         )
         _set_session_cookie(resp, raw_session_id)
         return resp
-
+    
     resp = RedirectResponse(
-        url=settings.streamlit_app_url, status_code=status.HTTP_303_SEE_OTHER
+        url=f"{settings.streamlit_app_url}/?handoff={_create_handoff(raw_session_id)}",
+        status_code=status.HTTP_303_SEE_OTHER,
     )
     _set_session_cookie(resp, raw_session_id)
     return resp
@@ -1144,6 +1172,20 @@ def get_internal_session(
         "access_token": record.access_token,
     }
 
+@app.get("/auth/internal/handoff")
+def exchange_handoff(
+    code: str,
+    x_internal_secret: Optional[str] = Header(default=None),
+):
+    """Exchange a one-time handoff code for the signed session cookie value."""
+    _require_internal_secret(x_internal_secret)
+    signed_cookie = _consume_handoff(code)
+    if signed_cookie is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired handoff code.",
+        )
+    return {"session_cookie": signed_cookie}
 
 @app.post("/auth/internal/logout")
 def internal_logout(
