@@ -12,6 +12,7 @@ import html
 import ipaddress
 import logging
 import os
+import re
 import secrets
 import threading
 import time
@@ -45,7 +46,8 @@ load_dotenv(Path(__file__).resolve().parent / ".env")
 logger = logging.getLogger(__name__)
 install_log_redaction(logger)
 install_log_redaction(logging.getLogger())
-
+EMAIL_PATTERN = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
+PASSWORD_PATTERN = re.compile(r"(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,72}")
 def _parse_origin(url: str) -> str:
     parsed = urlparse(url.strip())
     if parsed.scheme and parsed.netloc:
@@ -834,10 +836,7 @@ def login_page(request: Request):
     raw_cookie = request.cookies.get(settings.session_cookie_name)
     raw_session_id = _unsign_session_cookie(raw_cookie)
     if _resolve_active_session(raw_session_id) is not None:
-        return RedirectResponse(
-            url=settings.streamlit_app_url,
-            status_code=status.HTTP_303_SEE_OTHER,
-        )
+        return _streamlit_handoff_redirect(raw_session_id)
 
     info_message = (
         "You have been logged out."
@@ -855,23 +854,58 @@ def login_page(request: Request):
     return response
 
 
+# ---------------------------------------------------------------------------
+# Signup Page and Action
+# ---------------------------------------------------------------------------
+
+
+def _render_message_page(title: str, message: str, button_label: str, button_href: str) -> str:
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{html.escape(title)} - AI Customer Support</title>
+  <style>
+    body {{ font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0;
+      display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 1rem; }}
+    .card {{ background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 2rem;
+      width: 100%; max-width: 400px; text-align: center; }}
+    a.button {{ display: inline-block; margin-top: 1rem; padding: 0.75rem 1.5rem; border-radius: 8px;
+      background: #3b82f6; color: #ffffff; text-decoration: none; font-weight: 600; }}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>{html.escape(title)}</h1>
+    <p>{html.escape(message)}</p>
+    <a class="button" href="{html.escape(button_href)}">{html.escape(button_label)}</a>
+  </main>
+</body>
+</html>"""
+
+
+def _streamlit_handoff_redirect(raw_session_id: Optional[str]) -> RedirectResponse:
+    if not raw_session_id:
+        raise ValueError("A session ID is required for the handoff.")
+    return RedirectResponse(
+        url=f"{settings.streamlit_app_url}/?handoff={_create_handoff(raw_session_id)}",
+        status_code=status.HTTP_303_SEE_OTHER,
+    )
+
+
 @app.get("/auth/signup", response_class=HTMLResponse)
 def signup_page(request: Request):
     raw_cookie = request.cookies.get(settings.session_cookie_name)
     raw_session_id = _unsign_session_cookie(raw_cookie)
     if _resolve_active_session(raw_session_id) is not None:
-        return RedirectResponse(
-            url=settings.streamlit_app_url,
-            status_code=status.HTTP_303_SEE_OTHER,
-        )
+        return _streamlit_handoff_redirect(raw_session_id)
 
     response = HTMLResponse(content="")
     if raw_cookie:
         _clear_session_cookie(response)
     csrf_token = _issue_csrf_token(response)
-    response.body = _render_auth_page(mode="signup", csrf_token=csrf_token).encode(
-        "utf-8"
-    )
+    response.body = _render_auth_page(mode="signup", csrf_token=csrf_token).encode("utf-8")
     response.headers["content-length"] = str(len(response.body))
     return response
 
@@ -927,17 +961,23 @@ async def signup(request: Request):
         resp.headers["content-length"] = str(len(resp.body))
         return resp
 
+    if not EMAIL_PATTERN.fullmatch(raw_email):
+        return _error_reply("Enter a valid email address.")
+
+    if not PASSWORD_PATTERN.fullmatch(password):
+        return _error_reply(
+            "Password must be 8-72 characters and include an uppercase letter, "
+            "a lowercase letter, a number, and a symbol."
+        )
+
     try:
-        creds = SignupCredentials(
+        creds = Credentials(
             email=raw_email,
             password=password,
             confirm_password=str(confirm_password) if confirm_password is not None else None,
         )
     except ValidationError:
         return _error_reply("Please enter a valid email address and password.")
-
-    if len(creds.password) < 8:
-        return _error_reply("Password must contain at least 8 characters.")
 
     if creds.confirm_password is not None and creds.password != creds.confirm_password:
         return _error_reply("Passwords do not match.")
@@ -967,40 +1007,32 @@ async def signup(request: Request):
                     "message": msg,
                 },
             )
-        resp = HTMLResponse(content="", status_code=status.HTTP_200_OK)
-        csrf_token = _issue_csrf_token(resp)
-        resp.body = _render_auth_page(
-            mode="login", csrf_token=csrf_token, info_message=msg
-        ).encode("utf-8")
-        resp.headers["content-length"] = str(len(resp.body))
-        return resp
-
-    user = getattr(auth_res, "user", None)
-    session = getattr(auth_res, "session", None)
-
-    if user is None or session is None:
-        return _error_reply(
-            "Login could not be completed. Check your credentials and email confirmation."
+        return HTMLResponse(
+            content=_render_message_page(
+                title="Account created successfully",
+                message="Your account has been created. Sign in to continue.",
+                button_label="Go to Sign In",
+                button_href="/auth/login",
+            ),
+            status_code=status.HTTP_201_CREATED,
         )
-    
+
+    user = auth_res.user
     raw_session_id = _create_server_session(auth_res)
     if is_json:
         resp = JSONResponse(
             status_code=status.HTTP_201_CREATED,
             content={
                 "authenticated": True,
-                "user": {"id": str(user.id), "email": str(user.email)},            },
+                "user": {"id": str(user.id), "email": str(user.email)},
+            },
         )
         _set_session_cookie(resp, raw_session_id)
         return resp
 
-        resp = RedirectResponse(
-        url=f"{settings.streamlit_app_url}/?handoff={_create_handoff(raw_session_id)}",
-        status_code=status.HTTP_303_SEE_OTHER,
-         )
-        _set_session_cookie(resp, raw_session_id)
-        return resp
-
+    resp = _streamlit_handoff_redirect(raw_session_id)
+    _set_session_cookie(resp, raw_session_id)
+    return resp
 
 @app.post("/auth/login")
 async def login(request: Request):
