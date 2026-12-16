@@ -1,0 +1,9 @@
+Order late hai. Theek hai, dekhte hain.
+
+Pehle mujhe ye batao:
+
+1. **Order ID** kya hai? (App mein Orders section mein milega.)
+2. **Product ka naam** kya tha?
+3. App mein tracking status kya dikh raha hai? Koi update hai ya ruka hua hai?
+
+Ye mil jaye, phir main aage ka rasta batata hoon. Ab tak mere paas aapke order ki details nahi hain, to andaza nahi lagaunga.

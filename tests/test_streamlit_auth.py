@@ -12,6 +12,7 @@ class FakeStreamlit:
         self.context = SimpleNamespace(cookies=cookies or {})
         self.secrets = {}
         self.session_state = {}
+        self.query_params = {}
         self.titles = []
         self.infos = []
         self.errors = []
@@ -108,6 +109,7 @@ def test_authenticated_user_gets_rls_client_and_no_token_in_session_state(monkey
 
     sb, user = auth_ui.require_authenticated_user()
     assert user == {"id": "user-1", "email": "alice@example.com"}
+    assert sb is not None
     assert sb.token == "jwt-alice-secret"
     assert captured["url"] == "http://localhost:8000/auth/internal/session"
     assert captured["headers"]["X-Internal-Secret"] == "test-internal-secret"
@@ -188,7 +190,9 @@ def test_user_switch_clears_previous_user_chat_state(monkeypatch):
     )
 
     sb, user = auth_ui.require_authenticated_user()
+    assert user is not None
     assert user["id"] == "user-2"
+    assert sb is not None
     assert sb.token == "jwt-bob"
     assert fake_st.session_state["auth_user_id"] == "user-2"
     assert "messages" not in fake_st.session_state

@@ -1,0 +1,7 @@
+Thik hai. Refund ke liye, pehle mujhe yeh batao:
+
+1. Order number kya hai?
+2. Product delivery kab hui thi?
+3. Kya product damaged ya galat aaya tha?
+
+Yeh details do, phir bataata hoon process kya hai. Aur haan—har product pe refund nahi hota. Policy check karni padegi tumhare case mein.

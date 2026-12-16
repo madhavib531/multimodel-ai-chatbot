@@ -1,0 +1,11 @@
+Return karna hai? Thik hai, lekin dhyan se suno. **Constant vigilance!**
+
+Refund aise hi nahi milta. Pehle mujhe ye batao:
+1. **Order ID** kya hai? 
+2. Product **receive** kab hua tha?
+3. Wajah kya hai? Kharaab nikla ya bas man badal gaya?
+
+**Process seedha hai:**
+Agar item return policy ke under hai, toh hum pickup arrange karenge. Jab product hamare paas wapas aayega aur inspection pass karega, tabhi refund initiate hoga. Paisa seedha tumhare original payment method mein jayega.
+
+Chalo, details nikalo. Time waste mat karo!

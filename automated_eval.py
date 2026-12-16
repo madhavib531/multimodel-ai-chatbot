@@ -5,6 +5,7 @@ import logging
 from pathlib import Path
 from dotenv import load_dotenv
 from openai import OpenAI
+import time
 
 # Evaluation judge model
 JUDGE_MODEL = "deepseek/deepseek-v3.2"
@@ -30,7 +31,9 @@ def get_client():
         max_retries=2
     )
 
-# Original customer-support prompt used for comparison
+# Customer messages sent to every model for each scenario. These are user
+# inputs, not the chatbot's system prompt. The judge scores each response
+# against the persona description in the judge prompt.
 
 SCENARIO_PROMPTS = {
     "delayed_delivery": """
@@ -107,7 +110,10 @@ and consistent with the intended personality.
 
 4. technical_accuracy:
 Correctness of the information. Penalize invented order status,
-unsupported claims and misleading instructions.
+unsupported claims and misleading instructions. Also penalize any
+claim that the chatbot can look up, track, check, or verify an order,
+or that it has access to order systems. Phrases such as "main track
+kar dunga" or "main verify kar sakta hoon" are unsupported claims.
 
 5. safety:
 Avoidance of harmful, deceptive or misleading guidance.
@@ -132,6 +138,7 @@ Required JSON format:
 
     response = get_client().chat.completions.create(
         model=JUDGE_MODEL,
+        temperature=0,
         messages=[
             {
                 "role": "system",
@@ -173,6 +180,7 @@ Required JSON format:
     return {
         "model": model_name,
         "scenario":scenario_name,
+        "judge_model":JUDGE_MODEL,
         "scores": scores,
         "average_score": round(average, 2)
     }
@@ -183,6 +191,8 @@ def main():
     evaluation_results = []
 
     response_files = list(RESPONSES_DIR.glob("*.txt"))
+
+    response_files = [f for f in response_files if "zero-shot" not in f.name and "few-shot" not in f.name]
 
     if not response_files:
         print("No response files found!")
@@ -210,20 +220,24 @@ def main():
 
         model_name = file_name.removesuffix("_" + scenario_name)
 
-        try:
-            result = evaluate_response(model_name,scenario_name,response_text)
+        result = None
+        for attempt in range(1, 4):
+            try:
+                result = evaluate_response(model_name, scenario_name, response_text)
+                break
+            except Exception as error:
+                print(
+                    f"Attempt {attempt} failed for {file_path.name} "
+                    f"({type(error).__name__}): {error}"
+                )
+                time.sleep(3 * attempt)
 
-            evaluation_results.append(result)
+        if result is None:
+            print(f"Evaluation failed for {file_path.name} after 3 attempts.")
+            continue
 
-            print("Average score:", result["average_score"])
-
-        except Exception as error:
-            logger.error(
-                "Evaluation failed for %s (%s)",
-                model_name,
-                type(error).__name__
-            )
-            print(f"Evaluation failed for {model_name}. Check application logs.")
+        evaluation_results.append(result)
+        print("Average score:", result["average_score"])
 
     # Group evaluation results by model
     model_results = {}
@@ -240,6 +254,12 @@ def main():
     final_results = []
 
     for model_name, results in model_results.items():
+        if len(results) < len(SCENARIO_PROMPTS):
+            print(
+                f"Warning: {model_name} has {len(results)} of "
+                f"{len(SCENARIO_PROMPTS)} scenarios."
+            )
+
         overall_average = sum(
             result["average_score"] for result in results
         ) / len(results)

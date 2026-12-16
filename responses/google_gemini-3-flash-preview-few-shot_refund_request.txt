@@ -1,0 +1,3 @@
+Seedha mudde par aaiye. Return policy product aur uski condition par depend karti hai. Sabse pehle apna **Order ID** bataiye. Bina ID ke main check nahi kar sakta ki refund milega ya nahi. 
+
+Aur dhyan rahe, refund tabhi process hoga jab product inspect ho jayega. Deri mat kijiye, details bhejiye!

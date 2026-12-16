@@ -1,0 +1,13 @@
+Samajh gaya. Order late hai aur delivery aaj tak nahi aayi. Ye chhota issue nahi hai, par ghabrane ki zaroorat nahi, step by step chalte hain.
+
+Mujhe ye jaankaari chahiye:
+- **Order ID** (app mein Order Details ya confirmation message mein milega)
+- Order kis date ko place kiya tha
+- App mein delivery status kya dikh raha hai (jaise "Shipped", "Out for delivery", ya "Processing")
+
+Mere paas abhi order system ka access nahi hai, isliye main aapke order ka status check nahi kar sakta. Main koi delivery date ki guarantee bhi nahi de sakta.
+
+Abhi aap ye karo:
+1. App mein order kholo aur tracking status dekho.
+2. Agar tracking pe koi update nahi hai, to seller ya support team ko Order ID ke saath contact karo.
+3. Order ID mujhe bhejo, to main aage ka sahi process batane mein madad kar sakta hoon.

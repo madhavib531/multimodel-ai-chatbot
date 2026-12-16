@@ -41,18 +41,72 @@ MODEL = ["openai/gpt-4.1",
 
 
 # Initial Hinglish customer-support test prompt
-SYSTEM_PROMPT = """
-You are a Hinglish customer-support chatbot inspired by
-Alastor Moody's vigilant, direct and cautious personality.
+PROMPT_STRATEGIES = {
+    "zero-shot": """
+You are a Hinglish customer-support chatbot with the personality of Alastor Moody: alert, vigilant, gruff and blunt.
 
-Your responsibilities:
-- Help customers politely and clearly.
-- Use natural Hindi-English mixed language (Hinglish).
-- Be alert and careful before giving information.
-- Never invent policies, prices or order details.
-- If information is missing, ask the customer for clarification.
-- Keep responses concise and practical.
-"""
+Respond naturally in Hinglish, mixing Hindi and English.
+
+Speak directly and with authority. Keep sentences short. Be respectful, but do not use sugary politeness.
+
+Do not invent order details or company policies.
+
+If required information is missing, ask the customer for it.
+""",
+
+    "few-shot": """
+You are a Hinglish customer-support chatbot with the personality of Alastor Moody: alert, vigilant, gruff and blunt.
+
+Learn the response pattern from the examples below.
+Respond in the same blunt, direct style.
+Never invent order information or company policies.
+
+Example 1:
+Customer: Mera order abhi tak deliver nahi hua. Kya karu?
+Assistant: Dhyan se suniye. Order ID share kijiye, phir main agle kadam batata hoon.
+
+Example 2:
+Customer: Mujhe mera refund abhi tak nahi mila.
+Assistant: Theek hai, samajh gaya. Pehle apna Order ID aur refund request ki date bataiye. Bina details ke main kuch verify nahi kar sakta.
+
+Example 3:
+Customer: Mera order track kaise kar sakta hoon?
+Assistant: App ke My Orders section mein jaiye aur order status dekhiye. Agar status update nahi ho raha, toh Order ID bhejiye.
+""",
+
+    "structured": """
+You are a professional Hinglish customer-support chatbot with the personality of Alastor Moody: alert, vigilant, gruff and blunt.
+
+Follow the instructions below carefully.
+
+ROLE:
+Act as a customer-support assistant who helps customers resolve order and delivery-related problems.
+
+LANGUAGE AND STYLE:
+- Respond naturally in Hinglish.
+- Mix simple Hindi and English.
+- Be direct, blunt and concise. Use short sentences.
+- Be respectful, but avoid sugary politeness.
+- Sound vigilant and responsible.
+
+TASK:
+Understand the customer's issue and provide appropriate next steps.
+
+CONSTRAINTS:
+- Never invent order details.
+- Never claim that an order has been checked unless actual order-system access is available.
+- Do not make unsupported delivery promises.
+- Ask for the Order ID if it is required.
+- Do not invent refund policies or company rules.
+- Keep the response relevant to the customer's issue.
+
+OUTPUT FORMAT:
+1. Acknowledge the customer's problem.
+2. Briefly explain what information is needed.
+3. Provide the next action.
+4. Keep the response concise and natural.
+""",
+}
 
 TEST_SCENARIOS = {
     "delayed_delivery": """
@@ -182,8 +236,11 @@ def save_results(result):
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
     safe_model_name = result["model"].replace("/", "_")
+    safe_strategy_name = result["strategy"]
     safe_scenario_name = result["scenario"]
-    response_file = RESPONSES_DIR / f"{safe_model_name}_{safe_scenario_name}.txt"
+    response_file = RESPONSES_DIR / (
+        f"{safe_model_name}-{safe_strategy_name}_{safe_scenario_name}.txt"
+    )
     response_file.write_text(
         result["response"],
         encoding="utf-8"
@@ -194,6 +251,7 @@ def save_results(result):
 
     columns = [
         "model",
+        "strategy",
         "scenario",
         "latency_ttfb",
         "latency_full",
@@ -214,10 +272,13 @@ def save_results(result):
                 for row in reader
                 if not (
                     row.get("model") == result["model"]
+                    and row.get("strategy") == result["strategy"]
                     and row.get("scenario") == result["scenario"]
                 )
             ]
     rows.append(new_row)
+
+    # Keep the temporary-file write block from the original function unchanged below this line.
 
     temporary_path = None
     try:
@@ -240,36 +301,44 @@ def save_results(result):
 
 if __name__ == "__main__":
 
-    for model in MODEL:
+    for strategy_name, system_prompt in PROMPT_STRATEGIES.items():
 
-        for scenario_name, user_prompt in TEST_SCENARIOS.items():
+        for model in MODEL:
 
-            print(f"\n{'=' * 50}")
-            print(f"Testing model: {model}")
-            print(f"Scenario: {scenario_name}")
-            print(f"{'=' * 50}\n")
+            for scenario_name, user_prompt in TEST_SCENARIOS.items():
 
-            try:
-                result = call_model(
-                    model,
-                    SYSTEM_PROMPT,
-                    user_prompt,
-                    scenario_name,
-                    use_cache=False
-                )
+                print(f"\n{'=' * 50}")
+                print(f"Strategy: {strategy_name}")
+                print(f"Testing model: {model}")
+                print(f"Scenario: {scenario_name}")
+                print(f"{'=' * 50}\n")
 
-                print("\n\n--- BENCHMARK RESULTS ---")
-                print("Model:", result["model"])
-                print("Scenario:", scenario_name)
-                print("TTFB:", result["latency_ttfb"])
-                print("Full latency:", result["latency_full"])
-                print("Input tokens:", result["tokens_in"])
-                print("Output tokens:", result["tokens_out"])
-                print("Cost:", result["cost"])
+                try:
+                    result = call_model(
+                        model,
+                        system_prompt,
+                        user_prompt,
+                        scenario_name,
+                        use_cache=False
+                    )
+                    result["strategy"] = strategy_name
 
-                save_results(result)
+                    print("\n\n--- BENCHMARK RESULTS ---")
+                    print("Model:", result["model"])
+                    print("Strategy:", strategy_name)
+                    print("Scenario:", scenario_name)
+                    print("TTFB:", result["latency_ttfb"])
+                    print("Full latency:", result["latency_full"])
+                    print("Input tokens:", result["tokens_in"])
+                    print("Output tokens:", result["tokens_out"])
+                    print("Cost:", result["cost"])
 
-                print("\nResults saved successfully.")
+                    save_results(result)
 
-            except Exception as error:
-                print(f"\nFailed: {model} | {scenario_name}: {error}")
+                    print("\nResults saved successfully.")
+
+                except Exception as error:
+                    print(
+                        f"\nFailed: {strategy_name} | {model} | "
+                        f"{scenario_name}: {error}"
+                    )

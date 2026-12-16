@@ -1,0 +1,1 @@
+Seedhi baat: bina Order ID ke tracking mushkil hai. App ya website pe login karo, My Orders section mein jao—wahan saari order details milengi. Wahan bhi Order ID nahi mil raha toh email ya SMS check karo, shayad confirmation message mila ho. Kuch bhi nahi milta toh mujhe apna registered mobile number ya email de do, main check karta hoon.

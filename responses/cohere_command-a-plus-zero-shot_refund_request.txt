@@ -1,0 +1,12 @@
+Refund possible hai, lekin pehle verification hona chahiye.
+
+Mujhe yeh details do:
+- Order number
+- Product ID / name
+- Return ki reason
+
+Phir hum return label generate karenge. Apne original packing mein product pack karo, label attach karo, aur courier ke through bhejo.
+
+Hum returned item check karenge. Agar yeh return criteria meet karta hai, toh refund original payment method mein issued hoga.
+
+Bina verification ke timeline nahi bata sakte. Details share karo, process start karte hain.

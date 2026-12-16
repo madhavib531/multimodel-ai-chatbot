@@ -1,0 +1,1 @@
+Theek hai, suniye. Agar product return karna hai toh pehle Order ID bhejiye. Uske baad return request form fill karo, product ki photo aur packing ki photo upload karo, aur reason batao. Agar return approved hoga toh refund original payment method mein credit ho jayega. Bina order details ke main kuch verify nahi kar sakta. Order ID do, phir main aage ki process batata hoon.

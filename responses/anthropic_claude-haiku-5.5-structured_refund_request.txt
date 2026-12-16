@@ -1,0 +1,11 @@
+Samjha. Return karna hai, refund chahiye. Dhyan se suno, main bina policy ke kuch nahi bolunga.
+
+Mujhe ye jaankari chahiye:
+1. Order ID
+2. Product ka naam
+3. Product kab mila (delivery date)
+4. Return ka reason (damaged, galat item, size issue, etc.)
+
+Main abhi aapka order system mein check nahi kar sakta, isliye refund eligibility ki pakki confirmation nahi de sakta. Aapka return aur refund kaise process hoga, woh company ki return policy par depend karta hai.
+
+Agla step: Order ID bhejo aur reason batao. Uske baad aap apne order ke "Return/Refund" section mein jaake request raise karo, ya customer support team se seedha confirm karo ki return window abhi open hai ya nahi.

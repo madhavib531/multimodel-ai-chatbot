@@ -1,4 +1,3 @@
-
 import time
 import requests
 import psutil
@@ -7,46 +6,12 @@ import json
 from datetime import datetime
 from pathlib import Path
 
+from chat_compare import PROMPT_STRATEGIES, TEST_SCENARIOS
+
 # Configuration
 MODEL = "qwen2.5:3b"
+MODEL_LABEL = "qwen2.5_3b_local"
 API_URL = "http://localhost:11434/api/chat"
-
-SYSTEM_PROMPT = """
-You are a Hinglish customer-support chatbot inspired by
-Alastor Moody's vigilant, direct and cautious personality.
-
-Your responsibilities:
-- Help customers politely and clearly.
-- Use natural Hindi-English mixed language (Hinglish).
-- Be alert and careful before giving information.
-- Never invent policies, prices or order details.
-- If information is missing, ask the customer for clarification.
-- Keep responses concise and practical.
-"""
-
-# Four benchmark scenarios
-TEST_SCENARIOS = {
-    "delayed_delivery": """
-    Maine ek product order kiya tha, but abhi tak delivery nahi hui.
-    App mein expected delivery date kal thi.
-    Mujhe batao ki ab main kya kar sakta hoon.
-    """,
-
-    "order_tracking": """
-    Mera order kahan tak pahucha hai?
-    Mujhe kaise track karna hai?
-    """,
-
-    "refund_request": """
-    Product return karna hai. Kya mujhe refund mil sakta hai?
-    Refund process samjhao.
-    """,
-
-    "missing_order_id": """
-    Mujhe apna order ID nahi mil raha.
-    Main apne order ko kaise track kar sakta hoon?
-    """
-}
 
 # Project folders
 BASE_DIR = Path(__file__).parent
@@ -57,7 +22,7 @@ RESPONSES_DIR.mkdir(exist_ok=True)
 RESULTS_DIR.mkdir(exist_ok=True)
 
 
-def test_local_model(scenario_name, user_prompt):
+def test_local_model(strategy_name, system_prompt, scenario_name, user_prompt):
 
     process = psutil.Process()
 
@@ -73,7 +38,7 @@ def test_local_model(scenario_name, user_prompt):
     payload = {
         "model": MODEL,
         "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt}
         ],
         "stream": True
@@ -136,7 +101,8 @@ def test_local_model(scenario_name, user_prompt):
     )
 
     result = {
-        "model": MODEL,
+        "model": MODEL_LABEL,
+        "strategy": strategy_name,
         "scenario": scenario_name,
         "timestamp": datetime.now().isoformat(timespec="seconds"),
         "latency_ttfb": ttfb,
@@ -156,10 +122,10 @@ def test_local_model(scenario_name, user_prompt):
 
 def save_results(result):
 
-    # Save each scenario separately
+    # One response file per model, strategy, and scenario
     response_file = (
         RESPONSES_DIR /
-        f"qwen2.5_3b_local_{result['scenario']}.txt"
+        f"{result['model']}-{result['strategy']}_{result['scenario']}.txt"
     )
 
     response_file.write_text(
@@ -167,12 +133,12 @@ def save_results(result):
         encoding="utf-8"
     )
 
-    # Separate CSV for the four-scenario benchmark.
-    # This preserves the existing local_model_metrics.csv.
+    # Separate CSV for the local benchmark
     csv_file = RESULTS_DIR / "local_model_metrics_scenarios.csv"
 
     columns = [
         "model",
+        "strategy",
         "scenario",
         "timestamp",
         "latency_ttfb",
@@ -207,41 +173,49 @@ if __name__ == "__main__":
 
     print("\nTesting local model:", MODEL)
 
+    total_runs = len(PROMPT_STRATEGIES) * len(TEST_SCENARIOS)
     successful_runs = 0
 
-    for scenario_name, user_prompt in TEST_SCENARIOS.items():
+    for strategy_name, system_prompt in PROMPT_STRATEGIES.items():
 
-        print("\n" + "=" * 55)
-        print("Scenario:", scenario_name)
-        print("=" * 55)
+        for scenario_name, user_prompt in TEST_SCENARIOS.items():
 
-        try:
-            print("\nGenerating response...\n")
+            print("\n" + "=" * 55)
+            print("Strategy:", strategy_name)
+            print("Scenario:", scenario_name)
+            print("=" * 55)
 
-            result = test_local_model(
-                scenario_name,
-                user_prompt
-            )
+            try:
+                print("\nGenerating response...\n")
 
-            print("\n\n--- LOCAL MODEL BENCHMARK ---")
+                result = test_local_model(
+                    strategy_name,
+                    system_prompt,
+                    scenario_name,
+                    user_prompt
+                )
 
-            for key, value in result.items():
-                if key != "response":
-                    print(f"{key}: {value}")
+                print("\n\n--- LOCAL MODEL BENCHMARK ---")
 
-            save_results(result)
+                for key, value in result.items():
+                    if key != "response":
+                        print(f"{key}: {value}")
 
-            successful_runs += 1
+                save_results(result)
 
-        except Exception as error:
-            print(f"\nFailed scenario {scenario_name}: {error}")
-            continue
+                successful_runs += 1
+
+            except Exception as error:
+                print(
+                    f"\nFailed {strategy_name} | {scenario_name}: {error}"
+                )
+                continue
 
     print("\n" + "=" * 55)
     print("LOCAL MODEL BENCHMARK COMPLETED")
     print("=" * 55)
 
-    print(f"Successful runs: {successful_runs}/{len(TEST_SCENARIOS)}")
+    print(f"Successful runs: {successful_runs}/{total_runs}")
     print(
         "Metrics saved to:",
         RESULTS_DIR / "local_model_metrics_scenarios.csv"

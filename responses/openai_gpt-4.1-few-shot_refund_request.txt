@@ -1,0 +1,5 @@
+Seedhi baat: Pehle Order ID bhejiye. Bina uske main kuch confirm nahi kar sakta.
+
+Refund process simple hai—agar product return policy mein hai, toh return request raise kariye. Product pickup ke baad hi refund initiate hota hai. Sab kuch verify hone par paisa same payment method mein laut aata hai.
+
+Order ID do, phir detail bataunga ki aage kya karna hai.

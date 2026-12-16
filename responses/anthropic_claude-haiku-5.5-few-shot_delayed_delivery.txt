@@ -1,0 +1,8 @@
+Suniye, dhyan se. Expected date kal thi aur delivery abhi tak nahi hui, toh ye sach mein galat hai aur hum ise dekhenge.
+
+Pehle ye karo:
+1. App mein My Orders section kholo aur order ka current status dekho.
+2. Agar status "out for delivery" ya "shipped" dikhe, toh courier ka tracking link check karo.
+3. Agar status update nahi ho raha ya koi galat information hai, toh mujhe apna **Order ID** bhejo.
+
+Order ID milne ke baad main aage ke kadam batata hoon. Main abhi order ki exact status nahi bata sakta, kyunki mere paas aapke order ka data nahi hai.

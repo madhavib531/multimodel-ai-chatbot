@@ -12,78 +12,89 @@ CLOUD_CSV = RESULTS_DIR / "cost_latency.csv"
 LOCAL_CSV = RESULTS_DIR / "local_model_metrics_scenarios.csv"
 EVALUATION_JSON = RESULTS_DIR / "evaluation_results.json"
 
-MODEL_NAMES = {
-    "openai/gpt-4.1": "GPT-4.1",
-    "anthropic/claude-haiku-5.5": "Claude Haiku 5.5",
-    "google/gemini-3-flash-preview": "Gemini 3 Flash",
-    "cohere/command-a-plus": "Cohere Command A+",
-    "qwen2.5:3b": "Qwen 2.5 3B (Local)",
-    "qwen2.5_3b_local": "Qwen 2.5 3B (Local)"
+STRATEGIES = ["zero-shot", "few-shot", "structured"]
+
+# Base names use the underscore form written by automated_eval.py
+MODEL_LABELS = {
+    "openai_gpt-4.1": "GPT-4.1",
+    "anthropic_claude-haiku-5.5": "Claude Haiku 5.5",
+    "google_gemini-3-flash-preview": "Gemini 3 Flash",
+    "cohere_command-a-plus": "Cohere Command A+",
+    "qwen2.5_3b_local": "Qwen 2.5 3B Local",
 }
 
+MODEL_LABELS_KEY_LOCAL = "qwen2.5_3b_local"
 
-def _save_bar_chart(
-    series,
-    path,
-    title,
-    ylabel,
-    xlabel,
-    figsize=(9, 5),
-    ylim=None
-):
+
+def pretty_name(raw_name):
+    """Turn 'openai_gpt-4.1-few-shot' into 'GPT-4.1 (few-shot)'."""
+    for strategy in STRATEGIES:
+        suffix = "-" + strategy
+        if raw_name.endswith(suffix):
+            base = raw_name[: -len(suffix)]
+            return f"{MODEL_LABELS.get(base, base)} ({strategy})"
+    return MODEL_LABELS.get(raw_name, raw_name)
+
+
+def save_bar_chart(series, path, title, ylabel, ylim=None, figsize=(11, 6)):
     axis = series.plot(kind="bar", figsize=figsize, title=title)
     axis.set_ylabel(ylabel)
-    axis.set_xlabel(xlabel)
+    axis.set_xlabel("Model and prompt strategy")
     if ylim is not None:
         axis.set_ylim(*ylim)
-    plt.xticks(rotation=15)
+    plt.xticks(rotation=45, ha="right")
     plt.tight_layout()
     plt.savefig(path, dpi=300)
     plt.close()
 
 
-def main():
+def load_latency_summary():
     if not CLOUD_CSV.exists():
         raise FileNotFoundError(f"Benchmark data not found: {CLOUD_CSV.name}")
 
-    cloud_df = pd.read_csv(CLOUD_CSV).drop_duplicates()
-    required_columns = {"model", "latency_ttfb", "latency_full"}
-    if not required_columns.issubset(cloud_df.columns):
+    df = pd.read_csv(CLOUD_CSV).drop_duplicates()
+    required = {"model", "strategy", "latency_ttfb", "latency_full"}
+    if not required.issubset(df.columns):
         raise ValueError("Cloud benchmark CSV is missing required columns.")
 
-    cloud_summary = cloud_df.groupby("model")[
-        ["latency_ttfb", "latency_full"]
-    ].mean()
+    df["label"] = [
+        pretty_name(f"{model.replace('/', '_')}-{strategy}")
+        for model, strategy in zip(df["model"], df["strategy"])
+    ]
+    summary = df.groupby("label")[["latency_ttfb", "latency_full"]].mean()
 
     if LOCAL_CSV.exists():
         local_df = pd.read_csv(LOCAL_CSV).drop_duplicates()
-        if not local_df.empty and {"model", "latency_full"}.issubset(local_df.columns):
-            local_summary = local_df.groupby("model").agg(
-                latency_full=("latency_full", "mean")
-            )
-            local_summary["latency_ttfb"] = float("nan")
-            cloud_summary = pd.concat([cloud_summary, local_summary], axis=0)
+        if not local_df.empty and {"strategy", "latency_ttfb", "latency_full"}.issubset(local_df.columns):
+            local_df["label"] = [
+                pretty_name(f"{MODEL_LABELS_KEY_LOCAL}-{strategy}")
+                for strategy in local_df["strategy"]
+            ]
+            local_summary = local_df.groupby("label")[["latency_ttfb", "latency_full"]].mean()
+            summary = pd.concat([summary, local_summary])
 
-    cloud_summary = cloud_summary.rename(index=MODEL_NAMES)
+    return summary
+
+def main():
+    summary = load_latency_summary()
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
-    ttfb_data = cloud_summary["latency_ttfb"].dropna()
-    if not ttfb_data.empty:
-        _save_bar_chart(
-            ttfb_data,
+    ttfb = summary["latency_ttfb"].dropna().sort_values()
+    if not ttfb.empty:
+        save_bar_chart(
+            ttfb,
             RESULTS_DIR / "ttfb_comparison.png",
-            "Average Time to First Token (TTFB)",
+            "Average Time to First Token (TTFB) by Model and Prompt Strategy",
             "Time (seconds)",
-            "Model"
         )
 
-    if not cloud_summary["latency_full"].dropna().empty:
-        _save_bar_chart(
-            cloud_summary["latency_full"].dropna(),
+    full = summary["latency_full"].dropna().sort_values()
+    if not full.empty:
+        save_bar_chart(
+            full,
             RESULTS_DIR / "full_latency_comparison.png",
-            "Average Full Response Latency",
+            "Average Full Response Latency by Model and Prompt Strategy",
             "Time (seconds)",
-            "Model"
         )
 
     if EVALUATION_JSON.exists():
@@ -92,59 +103,51 @@ def main():
         if not isinstance(evaluation_results, list):
             raise ValueError("Evaluation results must be a JSON list.")
 
-        score_data = pd.DataFrame(evaluation_results)
-        if not score_data.empty and {"model", "overall_average"}.issubset(score_data.columns):
-            score_data = score_data.sort_values("overall_average", ascending=False)
-            score_data["model"] = score_data["model"].map(
-                lambda name: MODEL_NAMES.get(name, name)
-                if isinstance(name, str) else name
-            )
-            score_data = score_data.set_index("model")
-            _save_bar_chart(
-                score_data["overall_average"],
+        scores = pd.DataFrame(evaluation_results)
+        if not scores.empty and {"model", "overall_average"}.issubset(scores.columns):
+            scores["label"] = scores["model"].map(pretty_name)
+            scores = scores.sort_values("overall_average", ascending=False)
+            scores = scores.set_index("label")
+            save_bar_chart(
+                scores["overall_average"],
                 RESULTS_DIR / "model_score_comparison.png",
-                "Average Model Evaluation Score",
+                "Average Judge Score by Model and Prompt Strategy",
                 "Score (out of 10)",
-                "Model",
-                ylim=(0, 10)
+                ylim=(0, 10),
             )
 
-        scenario_rows = []
-        for model in evaluation_results:
-            for scenario in model.get("scenario_results", []):
-                scenario_rows.append({
-                    "model": MODEL_NAMES.get(model["model"], model["model"]),
+        rows = []
+        for entry in evaluation_results:
+            label = pretty_name(entry["model"])
+            for scenario in entry.get("scenario_results", []):
+                rows.append({
+                    "label": label,
                     "scenario": scenario["scenario"],
-                    "score": scenario["average_score"]
+                    "score": scenario["average_score"],
                 })
 
-        if scenario_rows:
-            scenario_df = pd.DataFrame(scenario_rows)
-            scenario_pivot = scenario_df.pivot_table(
+        if rows:
+            pivot = pd.DataFrame(rows).pivot_table(
                 index="scenario",
-                columns="model",
+                columns="label",
                 values="score",
-                aggfunc="mean"
+                aggfunc="mean",
             )
-            axis = scenario_pivot.plot(
+            axis = pivot.plot(
                 kind="bar",
-                figsize=(12, 6),
-                title="Scenario-wise Model Performance"
+                figsize=(14, 7),
+                title="Scenario-wise Judge Scores by Model and Prompt Strategy",
             )
             axis.set_ylabel("Score (out of 10)")
             axis.set_xlabel("Customer Support Scenario")
             axis.set_ylim(0, 10)
             plt.xticks(rotation=15)
             plt.tight_layout()
-            plt.savefig(
-                RESULTS_DIR / "scenario_performance_comparison.png",
-                dpi=300
-            )
+            plt.savefig(RESULTS_DIR / "scenario_performance_comparison.png", dpi=300)
             plt.close()
 
     print("Charts generated successfully.")
-    print("Average latency summary:")
-    print(cloud_summary.round(3))
+    print(summary.round(3))
 
 
 if __name__ == "__main__":

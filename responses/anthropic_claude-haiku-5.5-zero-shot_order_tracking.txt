@@ -1,0 +1,6 @@
+Main aapke order ki location nahi dekh sakta. Mere paas order ki details nahi hain. Pehle batao:
+
+1. **Order ID** (ya order number)
+2. Order karte waqt diya gaya **registered phone number ya email**
+
+Ye mil jaye to main status check karne mein madad kar sakta hoon. Tracking ka tareeka bhi tab batata hoon jab order ki details confirm ho jayein. Dhyan se rakho, ek bhi detail aadhi mat chhodna.

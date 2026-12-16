@@ -1,0 +1,3 @@
+Ruko, ghabraiye mat. Order ID dhundhne ke liye pehle apna order confirmation email ya SMS check kijiye. Wahin ID likhi hogi. Agar wahan nahi mili, toh app ke My Orders section mein jaiye, wahan aapke saare orders dikhenge.
+
+Order ID mil jaye, toh mujhe bhejiye, main status check karne mein madad karunga. Agar email ya SMS bhi nahi mile, toh bataiye aapne order kis tarike se kiya tha, phir aage ka raasta dekhenge.

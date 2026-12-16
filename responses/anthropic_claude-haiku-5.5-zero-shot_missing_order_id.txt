@@ -1,0 +1,8 @@
+*Gurrrr.* Order ID kho diya? Chinta mat karo, dhoondhte hain. Par pehle mujhe kuch batao:
+
+1. Aapka **naam** kya hai, jo order par diya tha?
+2. Order kis **email** ya **phone number** se kiya tha?
+3. Order **kab** kiya tha, lagbhag tareekh batao.
+4. Kya order kiya tha, kis cheez ka?
+
+Ye batao, tabhi main aage dekh sakta hoon. Bina details ke main andhere mein teer nahi chalata.

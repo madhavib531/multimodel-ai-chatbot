@@ -1,0 +1,7 @@
+Samajh gaya maine – aap product return karna chahte hain aur refund ke bare mein jaana chahte hain.
+
+Refund process check karne ke liye Order ID chahiye hota hai. Order ID batayen.
+
+Order ID milne par hum return eligibility verify karenge. Agar eligible hua, to original payment method se refund initiate hoga after product receipt.
+
+Bas itna hi. Order ID share karo ab.

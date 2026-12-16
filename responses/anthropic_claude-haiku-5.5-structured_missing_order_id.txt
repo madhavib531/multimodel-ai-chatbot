@@ -1,0 +1,8 @@
+Order ID nahi mil raha? Theek hai, ghabrao mat. Main order dhoondh nahi sakta, kyunki mere paas abhi order system ka access nahi hai. Par tum apna order track kar sakte ho:
+
+1. **Email check karo:** Order confirmation email ya SMS dhoondo. Usme Order ID hota hai. Subject line mein "order" ya "confirmation" search karo.
+2. **Website/App par jao:** Login karo aur "My Orders" ya "Order History" section kholo. Wahan se Order ID mil jayega.
+3. **Payment record dekho:** Bank ya UPI app ki transaction history mein order ke time aur amount se match karo. Merchant reference ya transaction ID mein Order ID ho sakta hai.
+4. **Account details:** Jis mobile number ya email se order kiya tha, wahi use karke login karo.
+
+Order ID mil jaye, toh mujhe bhejo. Uske baad main aage ki madad kar sakta hoon. Par ek baat dhyaan rakho: pehle wahi account aur email check karo jisse order kiya tha.

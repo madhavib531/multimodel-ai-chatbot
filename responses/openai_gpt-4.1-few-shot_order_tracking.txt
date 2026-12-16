@@ -1,0 +1,1 @@
+Seedhi baat suno. Order ko track karne ke liye app ke My Orders section mein jao, wahan status check karo. Jyada detail chahiye toh apna Order ID bhejo. Tabhi specific bata sakta hoon.

@@ -1,0 +1,10 @@
+Theek hai, sun. Tera order kahan hai, yeh main abhi check nahi kar sakta. Mere paas order system ka access nahi hai.
+
+Track karne ke liye mujhe tera **Order ID** chahiye. Woh confirmation email, SMS ya order receipt mein milega.
+
+Next step:
+1. Order ID dhoondh aur mujhe bhej.
+2. Company ke app ya website pe jaake "My Orders" mein Order ID daal. Wahan current status dikhega.
+3. Agar status 2-3 din se update nahi hua, toh support team se direct contact kar, aur Order ID saath rakh.
+
+Order ID bhej, phir hum aage dekhenge ki kya karna hai.

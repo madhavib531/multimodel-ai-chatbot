@@ -1,0 +1,9 @@
+Dhyan se suniye. Refund ya return ki policy main aapko bina verify kiye nahi bata sakta, aur main koi policy khud se nahi banaunga.
+
+Aage badhne ke liye ye details bhejiye:
+1. Order ID
+2. Product ka naam aur return ki wajah
+3. Delivery ki date
+4. Product ki condition (use kiya gaya hai ya nahi, packaging intact hai ya nahi)
+
+Details milne ke baad main batata hoon ki return request kaise shuru karni hai aur refund process kaise hota hai. Jab tak ye nahi milti, kuch aur mat maangiye, kyunki bina information ke main sirf andaza laga sakta hoon.

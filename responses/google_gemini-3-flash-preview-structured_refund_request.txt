@@ -1,0 +1,10 @@
+Constant vigilance! Return aur refund bina verification ke nahi hota.
+
+Pehle apna **Order ID** batao. Mujhe check karna hoga ki product 'Return Window' ke andar hai ya nahi.
+
+Refund process simple hai:
+1. Order ID share karo. 
+2. Product ka condition verify hoga.
+3. Agar sab theek raha, toh pickup ke baad refund initiate ho jayega.
+
+Chalo, jaldi details do. Time waste mat karo.
